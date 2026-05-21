@@ -116,6 +116,7 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **Canonical ColorValue type**: every color flowing through the system is a `ColorValue = { oklch, hex, cssOklch }`, never raw hex strings or raw OKLCH objects. All conversions go through `lib/color/value.ts`. Keeps display formats consistent and lets us round at one place.
 - **apcach fix suggestions target AA-normal (4.5:1) only**: large-text and AAA targets are calculable but not surfaced as suggestions. Most failures are body-text failures, and one suggestion is clearer than four.
 - **Ramp prefix stripped**: `@14ch/color-palette-generator` returns CSS variables like `--brand-500`. Internally we normalize to step keys ("50" through "950"). The "brand" label gets re-attached at export time per the naming convention.
+- **`minimum-release-age=4320` (3 days) in `.npmrc`**: supply-chain safety. Newly published packages can be malicious; we never install anything younger than 3 days. This matches the user's local pnpm 11 policy and keeps the committed lockfile portable across machines. If a fresh release is genuinely needed, bump the version in `package.json` explicitly.
 
 ---
 
