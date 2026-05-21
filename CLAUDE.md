@@ -18,31 +18,39 @@ For the full spec, read `README.md`.
 
 ## Current status
 
-**Phase: 0 (scaffold complete, starting Phase 1)**
+**Phase: 1 complete. Starting Phase 2 (wizard flow).**
 
 Done:
-- Next.js 16 (App Router, TypeScript, Tailwind, src/ dir, pnpm)
-- Folder structure per spec (`components/wizard`, `components/preview`, `components/color`, `lib/color`, `lib/tokens`, `app/[id]`, `app/browse`)
-- All color libs installed (culori, apcach, pro-color-harmonies, @14ch/color-palette-generator)
-- Firebase SDK installed (deferred to Phase 4)
-- nanoid installed
-- Placeholder pages for `/`, `/[id]`, `/browse`
-- All component and lib files exist as stubs
-- README.md (full spec)
-- CLAUDE.md (this doc)
+- Scaffold: Next.js 16, TypeScript, Tailwind, pnpm, folder structure
+- All color libs installed (culori, apcach, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase)
+- Core types in `src/types/index.ts` (OklchColor, ColorValue, ContrastResult, Ramp)
+- Ambient types for apcach in `src/types/apcach.d.ts` (package ships no .d.ts)
+- `lib/color/value.ts`: canonical helpers (`colorFromOklch`, `colorFromHex`, `colorFromCss`, `formatOklchCss`)
+- `lib/color/contrast.ts`: WCAG check via culori, apcach-based fix suggestion targeting AA-normal (4.5:1)
+- `lib/color/ramp.ts`: shade ramp from a seed color (wraps @14ch/color-palette-generator, strips prefix, normalized to step keys "50".."950")
+- `lib/color/darkMode.ts`: full methodology — surfaces (L=0.13 base, +6% per elevation, brand-hue tint), text (L=0.93/0.7/0.5), brand recalculated against dark surface via apcach with 15% chroma reduction
+- `components/color/ColorSwatch.tsx`: shows OKLCH and hex, click either to copy
+- `components/color/ColorPicker.tsx`: OKLCH sliders (L/C/H) + hex input
+- `components/color/ContrastBadge.tsx`: ratio + pass/fail + fix suggestion
+- `components/color/RampStrip.tsx`: visualizes a ramp, click step to copy
+- `src/app/page.tsx`: Phase 1 demo wiring all of the above end-to-end
+- Layout metadata fixed (was "Create Next App")
+- Build green, lint clean, page renders, contrast and fix suggestions verified
 
-Next up (Phase 1, core color engine):
-- `lib/color/ramp.ts`: shade ramp from a single OKLCH color
-- `lib/color/contrast.ts`: WCAG 2.1 AA checking + apcach fix suggestions
-- `lib/color/darkMode.ts`: dark mode generation per the methodology
-- `components/color/ColorSwatch.tsx`: OKLCH + RGB display
-- `components/color/ColorPicker.tsx`
-- `components/color/ContrastBadge.tsx`
-- `components/color/RampStrip.tsx`
+Next up (Phase 2, wizard flow):
+- Wizard shell component with stepper UI and state container
+- `StepBrandColor.tsx`: use the existing primitives
+- `StepStatusColors.tsx`: auto-generate info/success/warning/error from brand hue, allow overrides
+- `lib/color/states.ts`: interaction state generation (hover, pressed, focus, disabled)
+- `StepPaletteGenerator.tsx`: wire `pro-color-harmonies` (complementary, analogous, triadic, etc.)
+- `StepFramework.tsx`: framework picker (Material 3, Radix, Tailwind, W3C DTCG, custom)
+- `StepRoleMapping.tsx`: primary/secondary/tertiary/neutral assignment
+- `StepScales.tsx`: spacing, typography, radius, elevation, motion
+- State management decision (Zustand vs Context vs URL state)
 
 Not yet decided:
-- Whether to use a state management lib for wizard state (Zustand likely, but defer until Phase 2 when we have something to manage)
-- Custom color picker vs. an existing one (almost certainly custom, since we need OKLCH-first display)
+- Wizard state container (Zustand vs React Context vs URL-encoded). Lean toward Zustand for ergonomics, with URL serialization for "save to URL without Firestore" as a bonus.
+- Whether dark-mode brand should floor the target contrast at AA (4.5:1) even when the light brand fails. Currently it preserves the light ratio faithfully — so a failing light brand produces a failing dark brand, with both flagged. Probably correct behavior, but worth a designer check.
 
 ---
 
@@ -105,6 +113,9 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **Firebase setup deferred to Phase 4**. No reason to provision the project before we have something to persist. Drop the project ID + config into `.env.local` when we get there.
 - **State management: deferred**. Decide at Phase 2 when we know what wizard state actually looks like. Zustand is the likely pick, but no need to commit early.
 - **OKLCH as primary, RGB as reference**: not a 50/50 toggle. The user thinks in RGB but we calculate in OKLCH. The tool teaches OKLCH by always showing both side by side.
+- **Canonical ColorValue type**: every color flowing through the system is a `ColorValue = { oklch, hex, cssOklch }`, never raw hex strings or raw OKLCH objects. All conversions go through `lib/color/value.ts`. Keeps display formats consistent and lets us round at one place.
+- **apcach fix suggestions target AA-normal (4.5:1) only**: large-text and AAA targets are calculable but not surfaced as suggestions. Most failures are body-text failures, and one suggestion is clearer than four.
+- **Ramp prefix stripped**: `@14ch/color-palette-generator` returns CSS variables like `--brand-500`. Internally we normalize to step keys ("50" through "950"). The "brand" label gets re-attached at export time per the naming convention.
 
 ---
 
@@ -123,15 +134,16 @@ src/
 ├── components/
 │   ├── wizard/                 # All 10 step components, stubs
 │   ├── preview/                # All 4 preview components, stubs
-│   ├── color/                  # ColorSwatch/Picker/ContrastBadge/RampStrip, stubs
+│   ├── color/                  # **ColorSwatch/Picker/ContrastBadge/RampStrip**
 │   └── shared/                 # (empty, layout/nav goes here)
 ├── lib/
-│   ├── color/                  # ramp/darkMode/contrast/harmony/states, stubs
+│   ├── color/                  # **value/contrast/ramp/darkMode**, harmony/states stub
 │   ├── tokens/                 # naming + 6 export format files, stubs
 │   ├── firebase.ts             # Firestore client, stub
 │   └── nanoid.ts               # ID generation, stub
 └── types/
-    └── index.ts                # Shared types, empty
+    ├── index.ts                # **Shared types**
+    └── apcach.d.ts             # **Ambient apcach declarations**
 ```
 
 ---
