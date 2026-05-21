@@ -13,9 +13,10 @@
 //   5. Shadows -> elevation: surfaces themselves get lighter per level.
 
 import { apcach, apcachToCss, crToBg } from "apcach";
-import type { ColorValue, OklchColor } from "@/types";
+import type { ColorValue, OklchColor, Ramp } from "@/types";
 import { colorFromCss, colorFromOklch } from "./value";
 import { contrastRatio } from "./contrast";
+import { generateRamp } from "./ramp";
 
 const SURFACE_BASE_L = 0.13;
 const SURFACE_TINT_C = 0.008;
@@ -138,6 +139,12 @@ export function generateDarkMode(
   const text = generateDarkText(lightBrand.oklch.h);
   const brand = generateDarkBrand(lightBrand, lightSurface, surfaces.base);
   return { surfaces, text, brand };
+}
+
+// Generate a ramp seeded from the dark-mode-adjusted brand color so designers
+// can compare light vs. dark scales side by side.
+export function generateDarkRamp(darkBrand: ColorValue): Ramp {
+  return generateRamp(darkBrand);
 }
 
 function round(n: number, dp: number): number {

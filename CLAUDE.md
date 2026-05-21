@@ -22,20 +22,26 @@ For the full spec, read `README.md`.
 
 Done:
 - Scaffold: Next.js 16, TypeScript, Tailwind, pnpm, folder structure
-- All color libs installed (culori, apcach, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase)
+- All color libs installed (culori, apcach, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase, react-colorful)
 - Core types in `src/types/index.ts` (OklchColor, ColorValue, ContrastResult, Ramp)
 - Ambient types for apcach in `src/types/apcach.d.ts` (package ships no .d.ts)
 - `lib/color/value.ts`: canonical helpers (`colorFromOklch`, `colorFromHex`, `colorFromCss`, `formatOklchCss`)
 - `lib/color/contrast.ts`: WCAG check via culori, apcach-based fix suggestion targeting AA-normal (4.5:1)
 - `lib/color/ramp.ts`: shade ramp from a seed color (wraps @14ch/color-palette-generator, strips prefix, normalized to step keys "50".."950")
-- `lib/color/darkMode.ts`: full methodology — surfaces (L=0.13 base, +6% per elevation, brand-hue tint), text (L=0.93/0.7/0.5), brand recalculated against dark surface via apcach with 15% chroma reduction
+- `lib/color/darkMode.ts`: full methodology — surfaces (L=0.13 base, +6% per elevation, brand-hue tint), text (L=0.93/0.7/0.5), brand recalculated against dark surface via apcach with 15% chroma reduction. Also exposes `generateDarkRamp` (ramp seeded from the dark-adjusted brand).
 - `components/color/ColorSwatch.tsx`: shows OKLCH and hex, click either to copy
-- `components/color/ColorPicker.tsx`: OKLCH sliders (L/C/H) + hex input
+- `components/color/ColorPicker.tsx`: react-colorful's HexColorPicker (familiar saturation/lightness + hue strip) plus a hex input. Hex → OKLCH happens internally via colorFromHex.
 - `components/color/ContrastBadge.tsx`: ratio + pass/fail + fix suggestion
-- `components/color/RampStrip.tsx`: visualizes a ramp, click step to copy
-- `src/app/page.tsx`: Phase 1 demo wiring all of the above end-to-end
+- `components/color/RampStrip.tsx`: visualizes a ramp, click step to copy. Optional `seedStep` prop marks "you are here" on the user's chosen step.
+- `src/app/page.tsx`: Phase 1 demo. Single-column layout, picker → values + contrast → light ramp → dark ramp → mini dark-mode preview.
 - Layout metadata fixed (was "Create Next App")
 - Build green, lint clean, page renders, contrast and fix suggestions verified
+
+Phase 1 UX polish (2026-05-21):
+- Replaced custom OKLCH sliders with react-colorful's standard visual picker. OKLCH is still the math layer; the picker is just the entry point. Designers see the familiar gradient instead of three abstract sliders.
+- Removed the duplicate swatch (right column "Current value" was redundant with the picker's own preview).
+- Added a `seedStep` marker to RampStrip so users can see where their chosen color lands in the ramp (typically step 500).
+- Added a dark ramp seeded from the dark-adjusted brand color, shown alongside the light ramp.
 
 Next up (Phase 2, wizard flow):
 - Wizard shell component with stepper UI and state container
@@ -117,6 +123,8 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **apcach fix suggestions target AA-normal (4.5:1) only**: large-text and AAA targets are calculable but not surfaced as suggestions. Most failures are body-text failures, and one suggestion is clearer than four.
 - **Ramp prefix stripped**: `@14ch/color-palette-generator` returns CSS variables like `--brand-500`. Internally we normalize to step keys ("50" through "950"). The "brand" label gets re-attached at export time per the naming convention.
 - **`minimum-release-age=4320` (3 days) in `.npmrc`**: supply-chain safety. Newly published packages can be malicious; we never install anything younger than 3 days. This matches the user's local pnpm 11 policy and keeps the committed lockfile portable across machines. If a fresh release is genuinely needed, bump the version in `package.json` explicitly.
+- **pnpm 11 build-script allowlist lives in `pnpm-workspace.yaml`**: `onlyBuiltDependencies` lists the four packages that need install scripts (`@firebase/util`, `protobufjs`, `sharp`, `unrs-resolver`). pnpm 11 stopped reading the old `package.json` `"pnpm"` field. Even with the list set, pnpm 11 requires a one-time `pnpm approve-builds` per machine to confirm user-level trust — this is by design (project declares intent, user confirms trust). Tell first-time clones: `pnpm install && pnpm approve-builds && pnpm install`.
+- **Picker: react-colorful, not custom OKLCH sliders**: designers find chroma/lightness sliders abstract. We use the familiar saturation/lightness + hue strip picker, convert its hex output to OKLCH internally. The OKLCH/hex values are still always displayed in `ColorSwatch` so users learn OKLCH over time.
 
 ---
 
