@@ -1,16 +1,17 @@
 "use client";
 
 // Phase 1 demo. The wizard proper lands in phase 2. For now this page
-// exercises every primitive in the color engine: visual picker, swatch,
-// ramps (light + dark), contrast badges, and dark-mode generation.
+// exercises every primitive: visual picker, swatch, ramp, contrast
+// checks, dark mode preview, and the theme toggle.
 
 import { useMemo, useState } from "react";
 import { ColorPicker } from "@/components/color/ColorPicker";
 import { ColorSwatch } from "@/components/color/ColorSwatch";
 import { ContrastBadge } from "@/components/color/ContrastBadge";
 import { RampStrip } from "@/components/color/RampStrip";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { checkContrast } from "@/lib/color/contrast";
-import { generateDarkMode, generateDarkRamp } from "@/lib/color/darkMode";
+import { generateDarkMode } from "@/lib/color/darkMode";
 import { generateRamp } from "@/lib/color/ramp";
 import { colorFromHex, colorFromOklch } from "@/lib/color/value";
 
@@ -19,14 +20,10 @@ const LIGHT_SURFACE = colorFromOklch({ l: 1, c: 0, h: 0 });
 export default function Home() {
   const [brand, setBrand] = useState(() => colorFromHex("#3b82f6"));
 
-  const lightRamp = useMemo(() => generateRamp(brand), [brand]);
+  const ramp = useMemo(() => generateRamp(brand), [brand]);
   const darkMode = useMemo(
     () => generateDarkMode(brand, LIGHT_SURFACE),
     [brand]
-  );
-  const darkRamp = useMemo(
-    () => generateDarkRamp(darkMode.brand.color),
-    [darkMode.brand.color]
   );
 
   const contrastOnWhite = useMemo(
@@ -40,14 +37,17 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-2xl p-6 flex flex-col gap-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          tokens.shankar.design
-        </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Phase 1 demo. Pick a brand color, see ramps and contrast checks.
-          Wizard lands in phase 2.
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            tokens.shankar.design
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Phase 1 demo. Pick a brand color, see the ramp and contrast.
+            Wizard lands in phase 2.
+          </p>
+        </div>
+        <ThemeToggle />
       </header>
 
       <section className="space-y-3">
@@ -76,16 +76,13 @@ export default function Home() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-          Light ramp
+          Ramp
         </h2>
-        <RampStrip ramp={lightRamp} seedStep="500" />
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-          Dark ramp (seeded from dark-adjusted brand)
-        </h2>
-        <RampStrip ramp={darkRamp} seedStep="500" />
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          One ramp, used in both light and dark modes. Different steps get
+          referenced in each mode (e.g. 600 for buttons in light, 400 in dark).
+        </p>
+        <RampStrip ramp={ramp} seedStep="500" />
       </section>
 
       <section className="space-y-3">

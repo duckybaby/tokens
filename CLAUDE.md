@@ -41,7 +41,9 @@ Phase 1 UX polish (2026-05-21):
 - Replaced custom OKLCH sliders with react-colorful's standard visual picker. OKLCH is still the math layer; the picker is just the entry point. Designers see the familiar gradient instead of three abstract sliders.
 - Removed the duplicate swatch (right column "Current value" was redundant with the picker's own preview).
 - Added a `seedStep` marker to RampStrip so users can see where their chosen color lands in the ramp (typically step 500).
-- Added a dark ramp seeded from the dark-adjusted brand color, shown alongside the light ramp.
+- Briefly added a separate dark ramp, then removed it (see decisions log). Real design systems share one ramp and reference different steps per mode.
+- Added `components/shared/ThemeToggle.tsx`: light/dark/auto control. Stores choice in `localStorage`, applies via `dark` class on `<html>`. Pre-hydration inline script in `layout.tsx` prevents flash of wrong theme on first paint.
+- Tailwind v4 dark variant updated to respond to the `dark` class via `@custom-variant dark (&:where(.dark, .dark *))` in `globals.css`, not just `prefers-color-scheme`.
 
 Next up (Phase 2, wizard flow):
 - Wizard shell component with stepper UI and state container
@@ -125,6 +127,7 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **`minimum-release-age=4320` (3 days) in `.npmrc`**: supply-chain safety. Newly published packages can be malicious; we never install anything younger than 3 days. This matches the user's local pnpm 11 policy and keeps the committed lockfile portable across machines. If a fresh release is genuinely needed, bump the version in `package.json` explicitly.
 - **pnpm 11 build-script allowlist lives in `pnpm-workspace.yaml`**: `onlyBuiltDependencies` lists the four packages that need install scripts (`@firebase/util`, `protobufjs`, `sharp`, `unrs-resolver`). pnpm 11 stopped reading the old `package.json` `"pnpm"` field. Even with the list set, pnpm 11 requires a one-time `pnpm approve-builds` per machine to confirm user-level trust — this is by design (project declares intent, user confirms trust). Tell first-time clones: `pnpm install && pnpm approve-builds && pnpm install`.
 - **Picker: react-colorful, not custom OKLCH sliders**: designers find chroma/lightness sliders abstract. We use the familiar saturation/lightness + hue strip picker, convert its hex output to OKLCH internally. The OKLCH/hex values are still always displayed in `ColorSwatch` so users learn OKLCH over time.
+- **One ramp, not two**: briefly experimented with a separate dark-mode ramp seeded from the dark-adjusted brand color, but it ended up ~95% visually identical to the light ramp (the palette generator distributes across the full lightness range either way) and is also not how real design systems work. Material 3, Tailwind, and Radix all share one ramp per color and reference different steps in different modes. The dark mode preview still demonstrates the brand on dark surface — that's what the Phase 2 wizard's `StepDarkMode` will refine.
 
 ---
 
