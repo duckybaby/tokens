@@ -18,11 +18,18 @@ For the full spec, read `README.md`.
 
 ## Current status
 
-**Phase: 1 complete. Starting Phase 2 (wizard flow).**
+**Phase: 2 in progress. Wizard shell built, StepBrandColor live, 10 step placeholders.**
 
 Done:
 - Scaffold: Next.js 16, TypeScript, Tailwind, pnpm, folder structure
 - All color libs installed (culori, apcach, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase, react-colorful)
+- shadcn/ui foundation set up manually (registry now requires auth, can't init from this container). `components.json` configured, `lib/utils.ts` with `cn()`, Tailwind v4 theme variables in `globals.css`, neutral base color palette, dark variant via `@custom-variant`.
+- UI primitives: `components/ui/button.tsx`, `card.tsx`, `separator.tsx`, `progress.tsx` (all shadcn new-york patterns)
+- Zustand store: `lib/wizard/store.ts` holds `stepIndex` and `config.brandColor` (other config fields added per step)
+- Wizard types: `types/wizard.ts` defines `WIZARD_STEPS` (11 steps) and `WizardConfig`
+- `components/wizard/WizardShell.tsx`: header + progress bar + step container + back/next nav. Renders step components from a switch on `step.id`. Placeholder for unbuilt steps.
+- `components/wizard/StepBrandColor.tsx`: picker + values card + contrast card (light + dark surfaces) + ramp. Uses Zustand store for state.
+- `src/app/page.tsx`: renders `<WizardShell />` (was the Phase 1 demo).
 - Core types in `src/types/index.ts` (OklchColor, ColorValue, ContrastResult, Ramp)
 - Ambient types for apcach in `src/types/apcach.d.ts` (package ships no .d.ts)
 - `lib/color/value.ts`: canonical helpers (`colorFromOklch`, `colorFromHex`, `colorFromCss`, `formatOklchCss`)
@@ -45,16 +52,16 @@ Phase 1 UX polish (2026-05-21):
 - Added `components/shared/ThemeToggle.tsx`: light/dark/auto control. Stores choice in `localStorage`, applies via `dark` class on `<html>`. Pre-hydration inline script in `layout.tsx` prevents flash of wrong theme on first paint.
 - Tailwind v4 dark variant updated to respond to the `dark` class via `@custom-variant dark (&:where(.dark, .dark *))` in `globals.css`, not just `prefers-color-scheme`.
 
-Next up (Phase 2, wizard flow):
-- Wizard shell component with stepper UI and state container
-- `StepBrandColor.tsx`: use the existing primitives
-- `StepStatusColors.tsx`: auto-generate info/success/warning/error from brand hue, allow overrides
-- `lib/color/states.ts`: interaction state generation (hover, pressed, focus, disabled)
-- `StepPaletteGenerator.tsx`: wire `pro-color-harmonies` (complementary, analogous, triadic, etc.)
-- `StepFramework.tsx`: framework picker (Material 3, Radix, Tailwind, W3C DTCG, custom)
-- `StepRoleMapping.tsx`: primary/secondary/tertiary/neutral assignment
-- `StepScales.tsx`: spacing, typography, radius, elevation, motion
-- State management decision (Zustand vs Context vs URL state)
+Next up (Phase 2 continued):
+- `StepStatusColors.tsx`: auto-generate info/success/warning/error from brand hue, allow overrides. Will need a `lib/color/status.ts` helper that derives the four status hues from a single brand hue using known hue offsets.
+- `StepPaletteGenerator.tsx`: wire `pro-color-harmonies` (complementary, analogous, triadic, split-complementary, tetradic). Will need a `lib/color/harmony.ts` wrapper.
+- `lib/color/states.ts`: interaction state generation (hover, pressed, focus, disabled) using OKLCH lightness shifts + `apcach` for contrast targeting.
+- `StepInteractionStates.tsx`: configure states for primary (and optionally secondary) interactive colors.
+- `StepFramework.tsx`: framework picker (Material 3, Radix, Tailwind, W3C DTCG, custom). RadioGroup UI component needed.
+- `StepRoleMapping.tsx`: primary/secondary/tertiary/neutral assignment.
+- `StepScales.tsx`: spacing, typography, radius, elevation, motion.
+- StepDarkMode, StepPreview, StepExport, StepSaveAndShare to follow.
+- Additional UI components as we hit them: Input, Label, RadioGroup, Select, Slider, Tabs, Tooltip, Dialog.
 
 Not yet decided:
 - Wizard state container (Zustand vs React Context vs URL-encoded). Lean toward Zustand for ergonomics, with URL serialization for "save to URL without Firestore" as a bonus.
@@ -128,6 +135,8 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **pnpm 11 build-script allowlist lives in `pnpm-workspace.yaml`**: `onlyBuiltDependencies` lists the four packages that need install scripts (`@firebase/util`, `protobufjs`, `sharp`, `unrs-resolver`). pnpm 11 stopped reading the old `package.json` `"pnpm"` field. Even with the list set, pnpm 11 requires a one-time `pnpm approve-builds` per machine to confirm user-level trust — this is by design (project declares intent, user confirms trust). Tell first-time clones: `pnpm install && pnpm approve-builds && pnpm install`.
 - **Picker: react-colorful, not custom OKLCH sliders**: designers find chroma/lightness sliders abstract. We use the familiar saturation/lightness + hue strip picker, convert its hex output to OKLCH internally. The OKLCH/hex values are still always displayed in `ColorSwatch` so users learn OKLCH over time.
 - **One ramp, not two**: briefly experimented with a separate dark-mode ramp seeded from the dark-adjusted brand color, but it ended up ~95% visually identical to the light ramp (the palette generator distributes across the full lightness range either way) and is also not how real design systems work. Material 3, Tailwind, and Radix all share one ramp per color and reference different steps in different modes. The dark mode preview still demonstrates the brand on dark surface — that's what the Phase 2 wizard's `StepDarkMode` will refine.
+- **shadcn/ui set up manually, not via CLI**: as of the rebrand, `pnpm dlx shadcn@latest init` requires auth against `ui.shadcn.com/r/...` which we can't do from this container. shadcn's whole philosophy is "you own the source," so manual setup is on-brand. Deps installed (`@radix-ui/react-*`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `tw-animate-css`), `components.json` written, `globals.css` themed with neutral base color, and components written by hand following the new-york style patterns. If registry auth opens up in the future, `pnpm dlx shadcn add <component>` should still work for new components since the config is already in place.
+- **State management: Zustand**: small, no boilerplate, plays well with Next.js. Store at `lib/wizard/store.ts`. Each step subscribes only to the slice it needs (`useWizard((s) => s.config.brandColor)`) so re-renders stay tight. URL serialization for "save without Firestore" is a future addition we can layer on top without rewriting the store.
 
 ---
 
@@ -144,17 +153,21 @@ src/
 │   ├── layout.tsx              # Root layout (default scaffold)
 │   └── globals.css             # Tailwind imports
 ├── components/
-│   ├── wizard/                 # All 10 step components, stubs
+│   ├── ui/                     # **shadcn primitives: button/card/separator/progress** (more added as needed)
+│   ├── wizard/                 # **WizardShell + StepBrandColor**, 9 step stubs
 │   ├── preview/                # All 4 preview components, stubs
 │   ├── color/                  # **ColorSwatch/Picker/ContrastBadge/RampStrip**
-│   └── shared/                 # (empty, layout/nav goes here)
+│   └── shared/                 # **ThemeToggle**
 ├── lib/
 │   ├── color/                  # **value/contrast/ramp/darkMode**, harmony/states stub
 │   ├── tokens/                 # naming + 6 export format files, stubs
+│   ├── wizard/                 # **Zustand store**
+│   ├── utils.ts                # **cn() helper for shadcn class merging**
 │   ├── firebase.ts             # Firestore client, stub
 │   └── nanoid.ts               # ID generation, stub
 └── types/
-    ├── index.ts                # **Shared types**
+    ├── index.ts                # **Shared color types**
+    ├── wizard.ts               # **WizardConfig + WIZARD_STEPS**
     └── apcach.d.ts             # **Ambient apcach declarations**
 ```
 
