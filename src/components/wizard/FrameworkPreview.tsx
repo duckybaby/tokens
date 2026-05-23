@@ -121,11 +121,7 @@ export function FrameworkPreview() {
   const data = PREVIEWS[framework];
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        How your tokens will be named and structured in the exported file.
-      </p>
-
+    <div className="space-y-5">
       {SECTION_LABELS.map(({ key, label }) => (
         <div key={key} className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
