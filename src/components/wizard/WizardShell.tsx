@@ -44,7 +44,7 @@ export function WizardShell() {
           <div
             key={i}
             className={`flex-1 transition-colors duration-200 ${
-              i <= stepIndex ? "bg-primary" : "bg-muted"
+              i <= stepIndex ? "bg-primary" : "bg-border"
             }`}
           />
         ))}
@@ -52,8 +52,8 @@ export function WizardShell() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 40%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.15) 60%, transparent 100%)",
-            animation: "shimmer 4s ease-in-out infinite",
+              "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 40%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.35) 60%, transparent 100%)",
+            animation: "shimmer 3s ease-in-out infinite",
           }}
         />
       </div>
