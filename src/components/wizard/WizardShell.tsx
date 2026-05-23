@@ -41,7 +41,7 @@ export function WizardShell() {
 
   return (
     <div className="flex min-h-screen">
-      {/* Left panel: wizard controls */}
+      {/* Left panel */}
       <div className="flex w-full flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-0">
           <div className="flex items-center justify-between">
@@ -88,19 +88,26 @@ export function WizardShell() {
         </footer>
       </div>
 
-      {/* Right panel: live preview */}
-      <div className="hidden lg:flex lg:w-[35%] p-6">
+      {/* Right panel */}
+      <div className="hidden lg:flex lg:w-[35%] flex-col pt-8 pr-8 pb-8">
+        {/* Spacer to align "Preview" with "Framework" on the left.
+            Left has: step counter (~28px) + mt-3 (12px) + progress (~6px) +
+            mt-6 (24px) + separator (1px) + mt-6 (24px) ≈ 95px */}
+        <div className="h-[95px] shrink-0" />
+
         <div
-          className="flex w-full flex-col rounded-xl bg-muted/20 overflow-hidden"
-          style={{ border: "0.5px solid var(--border)" }}
+          className="flex-1 flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
+          style={{ border: "1px solid var(--border)" }}
         >
-          <div className="px-6 pt-6 pb-0">
-            <h2 className="text-3xl font-semibold tracking-tight">
+          <div className="px-5 pt-5 pb-3">
+            <h2 className="text-lg font-semibold tracking-tight">
               Preview
             </h2>
           </div>
 
-          <div className="flex-1 px-6 pt-4 pb-6 overflow-y-auto">
+          <Separator />
+
+          <div className="flex-1 px-5 pt-4 pb-5 overflow-y-auto">
             {renderPreview(stepIndex)}
           </div>
         </div>
