@@ -49,9 +49,9 @@ export function StepFramework() {
       {FRAMEWORKS.map((fw) => (
         <label
           key={fw.id}
-          className="flex cursor-pointer items-center gap-3"
+          className="flex cursor-pointer items-start gap-3"
         >
-          <RadioGroupItem value={fw.id} className="shrink-0" />
+          <RadioGroupItem value={fw.id} className="mt-[3px] shrink-0" />
           <div>
             <span className="text-sm font-medium">{fw.name}</span>
             <p className="text-sm text-muted-foreground leading-relaxed">
