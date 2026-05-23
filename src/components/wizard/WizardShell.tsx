@@ -39,7 +39,7 @@ export function WizardShell() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top stepper bar */}
-      <div className="flex w-full h-3">
+      <div className="relative flex w-full h-3 overflow-hidden">
         {WIZARD_STEPS.map((_, i) => (
           <div
             key={i}
@@ -48,6 +48,14 @@ export function WizardShell() {
             }`}
           />
         ))}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 40%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.15) 60%, transparent 100%)",
+            animation: "shimmer 4s ease-in-out infinite",
+          }}
+        />
       </div>
 
       <div className="flex flex-1">

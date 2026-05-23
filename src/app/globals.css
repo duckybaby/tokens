@@ -110,6 +110,15 @@
   --ring: rgba(124, 58, 237, 0.5);
 }
 
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
