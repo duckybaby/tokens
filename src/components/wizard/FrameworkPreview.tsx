@@ -87,18 +87,6 @@ const PREVIEWS: Record<FrameworkId, TokenPreview[]> = {
       ],
     },
   ],
-  custom: [
-    {
-      category: "Example",
-      tokens: [
-        { name: "brand.color.primary.500", value: "#3b82f6" },
-        { name: "brand.color.primary.600", value: "#2563eb" },
-        { name: "brand.spacing.md", value: "16px" },
-        { name: "brand.font.size.base", value: "16px" },
-        { name: "brand.radius.md", value: "8px" },
-      ],
-    },
-  ],
 };
 
 export function FrameworkPreview() {

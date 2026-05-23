@@ -15,7 +15,7 @@ type WizardStore = {
 };
 
 const initialConfig: WizardConfig = {
-  framework: "tailwind",
+  framework: "dtcg",
   brandColor: colorFromHex("#3b82f6"),
 };
 

@@ -3,7 +3,7 @@
 
 import type { ColorValue } from "./index";
 
-export type FrameworkId = "material" | "radix" | "tailwind" | "dtcg" | "custom";
+export type FrameworkId = "material" | "radix" | "tailwind" | "dtcg";
 
 export type WizardConfig = {
   framework: FrameworkId;
