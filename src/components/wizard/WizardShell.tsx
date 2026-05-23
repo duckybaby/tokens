@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { WIZARD_STEPS } from "@/types/wizard";
 import { useWizard } from "@/lib/wizard/store";
@@ -34,7 +33,6 @@ export function WizardShell() {
   const back = useWizard((s) => s.back);
 
   const step = WIZARD_STEPS[stepIndex];
-  const progress = ((stepIndex + 1) / WIZARD_STEPS.length) * 100;
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
@@ -85,8 +83,17 @@ export function WizardShell() {
           </p>
         </div>
 
-        <div className="mt-4 mb-6">
-          <Progress value={progress} />
+        <div className="mt-4 mb-6 flex gap-1.5">
+          {WIZARD_STEPS.map((_, i) => (
+            <div
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-200 ${
+                i <= stepIndex
+                  ? "bg-primary"
+                  : "bg-muted"
+              }`}
+            />
+          ))}
         </div>
 
         <Separator />
