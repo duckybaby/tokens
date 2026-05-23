@@ -71,7 +71,6 @@ export function WizardShell() {
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
-                size="sm"
                 onClick={back}
                 disabled={isFirst}
                 aria-label="Previous step"
@@ -79,7 +78,7 @@ export function WizardShell() {
                 <ChevronLeft />
                 Back
               </Button>
-              <Button size="sm" onClick={next} disabled={isLast}>
+              <Button onClick={next} disabled={isLast}>
                 {isLast ? "Export" : "Next"}
                 {!isLast && <ChevronRight />}
               </Button>
