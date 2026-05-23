@@ -49,24 +49,24 @@ export function StepFramework() {
       {FRAMEWORKS.map((fw) => (
         <label
           key={fw.id}
-          className="flex cursor-pointer items-start gap-3"
+          className="block cursor-pointer"
         >
-          <RadioGroupItem value={fw.id} className="mt-[3px] shrink-0" />
-          <div>
+          <div className="flex items-center gap-4">
+            <RadioGroupItem value={fw.id} className="shrink-0" />
             <span className="text-sm font-medium">{fw.name}</span>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {fw.description}{" "}
-              <a
-                href={fw.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="text-primary hover:underline"
-              >
-                See documentation
-              </a>
-            </p>
           </div>
+          <p className="pl-8 mt-1 text-sm text-muted-foreground leading-relaxed">
+            {fw.description}{" "}
+            <a
+              href={fw.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-primary hover:underline"
+            >
+              See documentation
+            </a>
+          </p>
         </label>
       ))}
     </RadioGroup>
