@@ -42,7 +42,7 @@ export function WizardShell() {
   return (
     <div className="flex min-h-screen">
       {/* Left panel: wizard controls */}
-      <div className="flex w-full flex-col border-r lg:w-[55%]">
+      <div className="flex w-full flex-col border-r lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-0">
           <p className="text-sm text-muted-foreground">
             Step {stepIndex + 1} of {WIZARD_STEPS.length}
@@ -86,7 +86,7 @@ export function WizardShell() {
       </div>
 
       {/* Right panel: live preview */}
-      <div className="hidden flex-col bg-muted/30 lg:flex lg:w-[45%]">
+      <div className="hidden flex-col bg-muted/30 lg:flex lg:w-[35%]">
         <div className="flex items-center justify-between px-8 pt-8">
           <p className="text-sm font-medium text-muted-foreground">
             Preview
