@@ -39,20 +39,16 @@ export function WizardShell() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top stepper bar */}
-      <div className="relative flex w-full h-3 overflow-hidden">
-        {WIZARD_STEPS.map((_, i) => (
-          <div
-            key={i}
-            className={`flex-1 transition-colors duration-200 ${
-              i <= stepIndex ? "bg-primary" : "bg-border"
-            }`}
-          />
-        ))}
+      <div className="relative w-full h-3 overflow-hidden bg-muted/40">
         <div
-          className="pointer-events-none absolute inset-0"
+          className="absolute left-0 top-0 h-full transition-all duration-500 ease-out bg-primary"
+          style={{ width: `${((stepIndex + 1) / WIZARD_STEPS.length) * 100}%` }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 z-10"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 40%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.35) 60%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 45%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.4) 55%, transparent 100%)",
             animation: "shimmer 3s ease-in-out infinite",
           }}
         />
