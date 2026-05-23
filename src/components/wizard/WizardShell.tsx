@@ -48,7 +48,23 @@ export function WizardShell() {
             <p className="text-sm text-muted-foreground">
               Step {stepIndex + 1} of {WIZARD_STEPS.length}
             </p>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={back}
+                disabled={isFirst}
+                aria-label="Previous step"
+              >
+                <ChevronLeft />
+                Back
+              </Button>
+              <Button size="sm" onClick={next} disabled={isLast}>
+                {isLast ? "Export" : "Next"}
+                {!isLast && <ChevronRight />}
+              </Button>
+              <ThemeToggle />
+            </div>
           </div>
 
           <div className="mt-3">
@@ -71,21 +87,6 @@ export function WizardShell() {
           </div>
         </div>
 
-        <footer className="flex items-center justify-between border-t px-8 py-5">
-          <Button
-            variant="ghost"
-            onClick={back}
-            disabled={isFirst}
-            aria-label="Previous step"
-          >
-            <ChevronLeft />
-            Back
-          </Button>
-          <Button onClick={next} disabled={isLast}>
-            {isLast ? "Export" : "Next"}
-            {!isLast && <ChevronRight />}
-          </Button>
-        </footer>
       </div>
 
       {/* Right panel */}
