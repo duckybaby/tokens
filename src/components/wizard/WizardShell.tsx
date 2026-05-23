@@ -96,7 +96,7 @@ export function WizardShell() {
         <div className="h-[95px] shrink-0" />
 
         <div
-          className="flex-1 flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
+          className="flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
           style={{ border: "1px solid var(--border)" }}
         >
           <div className="px-5 pt-5 pb-3">
