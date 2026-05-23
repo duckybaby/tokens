@@ -39,27 +39,11 @@ export function WizardShell() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top stepper bar */}
-      <style>{`
-        @keyframes stepper-shimmer {
-          0% { transform: translateX(-30%); }
-          100% { transform: translateX(100%); }
-        }
-      `}</style>
-      <div className="relative w-full h-3" style={{ backgroundColor: "#222222" }}>
+      <div className="w-full h-3" style={{ backgroundColor: "#222222" }}>
         <div
-          className="relative h-full overflow-hidden transition-all duration-500 ease-out bg-primary"
+          className="h-full transition-all duration-500 ease-out bg-primary"
           style={{ width: `${((stepIndex + 1) / WIZARD_STEPS.length) * 100}%` }}
-        >
-          <div
-            className="pointer-events-none absolute inset-0 z-10"
-            style={{
-              width: "60%",
-              background:
-                "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 70%, rgba(255,255,255,0) 100%)",
-              animation: "stepper-shimmer 2.5s ease-in-out infinite",
-            }}
-          />
-        </div>
+        />
       </div>
 
       <div className="flex flex-1">
