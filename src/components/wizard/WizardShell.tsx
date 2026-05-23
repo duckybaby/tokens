@@ -39,7 +39,7 @@ export function WizardShell() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Top stepper bar */}
-      <div className="flex w-full h-1">
+      <div className="flex w-full h-3">
         {WIZARD_STEPS.map((_, i) => (
           <div
             key={i}
