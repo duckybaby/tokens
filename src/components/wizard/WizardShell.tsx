@@ -54,14 +54,21 @@ export function WizardShell() {
       {/* Left panel */}
       <div className="flex w-full flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {step.title}
-            </h1>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">
-                {stepIndex + 1} / {WIZARD_STEPS.length}
-              </span>
+          <div className="flex items-start justify-between">
+            <div className="space-y-1">
+              <div className="flex items-baseline gap-3">
+                <h1 className="text-3xl font-semibold tracking-tight">
+                  {step.title}
+                </h1>
+                <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+                  {stepIndex + 1} / {WIZARD_STEPS.length}
+                </span>
+              </div>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                {step.description}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -78,10 +85,6 @@ export function WizardShell() {
               </Button>
             </div>
           </div>
-
-          <p className="mt-1 text-base text-muted-foreground leading-relaxed">
-            {step.description}
-          </p>
 
           <Separator className="mt-6" />
 
