@@ -37,7 +37,20 @@ export function WizardShell() {
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex flex-col min-h-screen">
+      {/* Top stepper bar */}
+      <div className="flex w-full h-1">
+        {WIZARD_STEPS.map((_, i) => (
+          <div
+            key={i}
+            className={`flex-1 transition-colors duration-200 ${
+              i <= stepIndex ? "bg-primary" : "bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+
+      <div className="flex flex-1">
       {/* Left panel */}
       <div className="flex w-full flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-6">
@@ -45,7 +58,10 @@ export function WizardShell() {
             <h1 className="text-3xl font-semibold tracking-tight">
               {step.title}
             </h1>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                Step {stepIndex + 1} of {WIZARD_STEPS.length}
+              </span>
               <Button
                 variant="ghost"
                 size="sm"
@@ -77,29 +93,8 @@ export function WizardShell() {
 
       {/* Right panel */}
       <div className="hidden lg:flex lg:w-[35%] flex-col pt-8 pr-8 pb-8">
-        <div className="flex items-baseline justify-between">
-          <p className="text-sm text-muted-foreground">
-            Step {stepIndex + 1} of {WIZARD_STEPS.length}
-          </p>
-        </div>
-
-        <div className="mt-4 mb-6 flex gap-1.5">
-          {WIZARD_STEPS.map((_, i) => (
-            <div
-              key={i}
-              className={`h-1.5 flex-1 rounded-full transition-colors duration-200 ${
-                i <= stepIndex
-                  ? "bg-primary"
-                  : "bg-muted"
-              }`}
-            />
-          ))}
-        </div>
-
-        <Separator />
-
         <div
-          className="mt-6 flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
+          className="flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
           style={{ border: "1px solid var(--border)" }}
         >
           <div className="px-5 pt-4 pb-3">
@@ -115,6 +110,7 @@ export function WizardShell() {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }
