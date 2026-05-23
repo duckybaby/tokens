@@ -42,11 +42,14 @@ export function WizardShell() {
   return (
     <div className="flex min-h-screen">
       {/* Left panel: wizard controls */}
-      <div className="flex w-full flex-col border-r lg:w-[65%]">
+      <div className="flex w-full flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-0">
-          <p className="text-sm text-muted-foreground">
-            Step {stepIndex + 1} of {WIZARD_STEPS.length}
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              Step {stepIndex + 1} of {WIZARD_STEPS.length}
+            </p>
+            <ThemeToggle />
+          </div>
 
           <div className="mt-3">
             <Progress value={progress} />
@@ -86,16 +89,20 @@ export function WizardShell() {
       </div>
 
       {/* Right panel: live preview */}
-      <div className="hidden flex-col bg-muted/30 lg:flex lg:w-[35%]">
-        <div className="flex items-center justify-between px-8 pt-8">
-          <p className="text-sm font-medium text-muted-foreground">
-            Preview
-          </p>
-          <ThemeToggle />
-        </div>
+      <div className="hidden lg:flex lg:w-[35%] p-6">
+        <div
+          className="flex w-full flex-col rounded-xl bg-muted/20 overflow-hidden"
+          style={{ border: "0.5px solid var(--border)" }}
+        >
+          <div className="px-6 pt-6 pb-0">
+            <h2 className="text-3xl font-semibold tracking-tight">
+              Preview
+            </h2>
+          </div>
 
-        <div className="flex-1 px-8 pt-6 pb-8 overflow-y-auto">
-          {renderPreview(stepIndex)}
+          <div className="flex-1 px-6 pt-4 pb-6 overflow-y-auto">
+            {renderPreview(stepIndex)}
+          </div>
         </div>
       </div>
     </div>
