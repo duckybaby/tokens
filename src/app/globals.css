@@ -64,8 +64,8 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.005 70);
 
-  /* Deep purple primary */
-  --primary: oklch(0.47 0.27 295);
+  /* Deep purple primary — matched from reference #5B21B6 */
+  --primary: oklch(0.432 0.211 293);
   --primary-foreground: oklch(0.99 0 0);
 
   --secondary: oklch(0.97 0.004 70);
@@ -86,7 +86,7 @@
 
   --border: oklch(0.92 0.005 70);
   --input: oklch(0.92 0.005 70);
-  --ring: oklch(0.47 0.27 295 / 0.4);
+  --ring: oklch(0.432 0.211 293 / 0.4);
 }
 
 .dark {
@@ -97,7 +97,7 @@
   --popover: oklch(0.2 0.005 70);
   --popover-foreground: oklch(0.97 0.003 70);
 
-  --primary: oklch(0.62 0.24 295);
+  --primary: oklch(0.58 0.20 293);
   --primary-foreground: oklch(0.99 0 0);
 
   --secondary: oklch(0.26 0.005 70);
@@ -118,7 +118,7 @@
 
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.1);
-  --ring: oklch(0.62 0.24 295 / 0.5);
+  --ring: oklch(0.58 0.20 293 / 0.5);
 }
 
 @layer base {
