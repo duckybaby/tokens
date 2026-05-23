@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "@/components/shared/ThemeToggle";
+
 import { WIZARD_STEPS } from "@/types/wizard";
 import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
@@ -63,7 +63,6 @@ export function WizardShell() {
                 {isLast ? "Export" : "Next"}
                 {!isLast && <ChevronRight />}
               </Button>
-              <ThemeToggle />
             </div>
           </div>
 
