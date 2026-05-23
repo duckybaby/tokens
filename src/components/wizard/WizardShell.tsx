@@ -58,9 +58,9 @@ export function WizardShell() {
             <h1 className="text-3xl font-semibold tracking-tight">
               {step.title}
             </h1>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <span className="text-sm text-muted-foreground">
-                Step {stepIndex + 1} of {WIZARD_STEPS.length}
+                {stepIndex + 1} / {WIZARD_STEPS.length}
               </span>
               <Button
                 variant="ghost"
