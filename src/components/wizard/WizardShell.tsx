@@ -69,15 +69,16 @@ export function WizardShell() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={back}
-                disabled={isFirst}
-                aria-label="Previous step"
-              >
-                <ChevronLeft />
-                Back
-              </Button>
+              {!isFirst && (
+                <Button
+                  variant="ghost"
+                  onClick={back}
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft />
+                  Back
+                </Button>
+              )}
               <Button onClick={next} disabled={isLast}>
                 {isLast ? "Export" : "Next"}
                 {!isLast && <ChevronRight />}
