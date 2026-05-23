@@ -1,25 +1,30 @@
 "use client";
 
-// Wizard shell. Renders the stepper, the current step component, and the
-// next/back navigation. Step content is supplied by individual step files
-// registered in the renderStep switch.
-
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { WIZARD_STEPS } from "@/types/wizard";
 import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepFramework } from "@/components/wizard/StepFramework";
+import { FrameworkPreview } from "@/components/wizard/FrameworkPreview";
 
-// Placeholder for unimplemented steps. Replaced as each step lands.
 function StepPlaceholder({ title }: { title: string }) {
   return (
     <div className="rounded-lg border border-dashed p-12 text-center">
       <p className="text-sm text-muted-foreground">
-        {title} coming soon. This step lands in a future commit.
+        {title} coming soon.
       </p>
+    </div>
+  );
+}
+
+function PreviewPlaceholder() {
+  return (
+    <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+      Preview updates as you configure.
     </div>
   );
 }
@@ -35,41 +40,64 @@ export function WizardShell() {
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
   return (
-    <div className="mx-auto max-w-3xl p-6 flex flex-col gap-8 min-h-screen">
-      <header className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
-          Step {stepIndex + 1} of {WIZARD_STEPS.length}
-        </p>
-        <ThemeToggle />
-      </header>
+    <div className="flex min-h-screen">
+      {/* Left panel: wizard controls */}
+      <div className="flex w-full flex-col border-r lg:w-[55%]">
+        <div className="flex flex-1 flex-col px-8 pt-8 pb-0">
+          <p className="text-sm text-muted-foreground">
+            Step {stepIndex + 1} of {WIZARD_STEPS.length}
+          </p>
 
-      <Progress value={progress} />
+          <div className="mt-3">
+            <Progress value={progress} />
+          </div>
 
-      <div className="space-y-1">
-        <h2 className="text-3xl font-semibold tracking-tight">{step.title}</h2>
-        <p className="text-base text-muted-foreground">{step.description}</p>
+          <Separator className="mt-6" />
+
+          <div className="mt-6 space-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {step.title}
+            </h1>
+            <p className="text-base text-muted-foreground leading-relaxed">
+              {step.description}
+            </p>
+          </div>
+
+          <div className="mt-8 flex-1 overflow-y-auto pb-6">
+            {renderStep(stepIndex)}
+          </div>
+        </div>
+
+        <footer className="flex items-center justify-between border-t px-8 py-5">
+          <Button
+            variant="ghost"
+            onClick={back}
+            disabled={isFirst}
+            aria-label="Previous step"
+          >
+            <ChevronLeft />
+            Back
+          </Button>
+          <Button onClick={next} disabled={isLast}>
+            {isLast ? "Export" : "Next"}
+            {!isLast && <ChevronRight />}
+          </Button>
+        </footer>
       </div>
 
-      <div className="flex-1">{renderStep(stepIndex)}</div>
+      {/* Right panel: live preview */}
+      <div className="hidden flex-col bg-muted/30 lg:flex lg:w-[45%]">
+        <div className="flex items-center justify-between px-8 pt-8">
+          <p className="text-sm font-medium text-muted-foreground">
+            Preview
+          </p>
+          <ThemeToggle />
+        </div>
 
-      <footer className="flex items-center justify-between border-t pt-6">
-        <Button
-          variant="ghost"
-          onClick={back}
-          disabled={isFirst}
-          aria-label="Previous step"
-        >
-          <ChevronLeft />
-          Back
-        </Button>
-        <span className="text-sm text-muted-foreground">
-          {step.title}
-        </span>
-        <Button onClick={next} disabled={isLast}>
-          {isLast ? "Export" : "Next"}
-          {!isLast && <ChevronRight />}
-        </Button>
-      </footer>
+        <div className="flex-1 px-8 pt-6 pb-8 overflow-y-auto">
+          {renderPreview(stepIndex)}
+        </div>
+      </div>
     </div>
   );
 }
@@ -83,5 +111,15 @@ function renderStep(stepIndex: number) {
       return <StepBrandColor />;
     default:
       return <StepPlaceholder title={step.title} />;
+  }
+}
+
+function renderPreview(stepIndex: number) {
+  const step = WIZARD_STEPS[stepIndex];
+  switch (step.id) {
+    case "framework":
+      return <FrameworkPreview />;
+    default:
+      return <PreviewPlaceholder />;
   }
 }
