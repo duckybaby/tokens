@@ -79,15 +79,17 @@ export function WizardShell() {
 
       {/* Right panel */}
       <div className="hidden lg:flex lg:w-[35%] flex-col pt-8 pr-8 pb-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-baseline justify-between">
           <p className="text-sm text-muted-foreground">
             Step {stepIndex + 1} of {WIZARD_STEPS.length}
           </p>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-4 mb-6">
           <Progress value={progress} />
         </div>
+
+        <Separator />
 
         <div
           className="mt-6 flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"

@@ -64,8 +64,8 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.005 70);
 
-  /* Apple-inspired blue primary */
-  --primary: oklch(0.62 0.19 250);
+  /* Deep purple primary */
+  --primary: oklch(0.49 0.24 293);
   --primary-foreground: oklch(0.99 0 0);
 
   --secondary: oklch(0.97 0.004 70);
@@ -86,7 +86,7 @@
 
   --border: oklch(0.92 0.005 70);
   --input: oklch(0.92 0.005 70);
-  --ring: oklch(0.62 0.19 250 / 0.4);
+  --ring: oklch(0.49 0.24 293 / 0.4);
 }
 
 .dark {
@@ -97,8 +97,8 @@
   --popover: oklch(0.2 0.005 70);
   --popover-foreground: oklch(0.97 0.003 70);
 
-  --primary: oklch(0.7 0.17 250);
-  --primary-foreground: oklch(0.18 0.005 70);
+  --primary: oklch(0.65 0.22 293);
+  --primary-foreground: oklch(0.99 0 0);
 
   --secondary: oklch(0.26 0.005 70);
   --secondary-foreground: oklch(0.97 0.003 70);
@@ -118,7 +118,7 @@
 
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.1);
-  --ring: oklch(0.7 0.17 250 / 0.5);
+  --ring: oklch(0.65 0.22 293 / 0.5);
 }
 
 @layer base {
