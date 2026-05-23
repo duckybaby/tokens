@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 /* Dark variant responds to the .dark class set by ThemeToggle (and the
    pre-hydration script in layout.tsx). Without this, Tailwind v4 only
