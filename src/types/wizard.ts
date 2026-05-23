@@ -11,17 +11,12 @@ export type WizardConfig = {
 };
 
 export const WIZARD_STEPS = [
-  { id: "brand", title: "Brand color", description: "Pick your primary brand color" },
-  { id: "status", title: "Status colors", description: "Info, success, warning, error" },
-  { id: "palette", title: "More colors", description: "Optional palette harmonies" },
-  { id: "framework", title: "Framework", description: "Naming convention" },
-  { id: "roles", title: "Roles", description: "Primary, secondary, tertiary, neutral" },
-  { id: "states", title: "Interaction states", description: "Hover, pressed, focus, disabled" },
-  { id: "scales", title: "Scales", description: "Spacing, type, radius, elevation, motion" },
-  { id: "dark", title: "Dark mode", description: "Generated and reviewed" },
-  { id: "preview", title: "Preview", description: "Live UI with your tokens" },
-  { id: "export", title: "Export", description: "Download in your format" },
-  { id: "save", title: "Save and share", description: "Shareable URL" },
+  { id: "framework", title: "Framework", description: "Choose how your tokens are named" },
+  { id: "colors", title: "Colors", description: "Brand, status, and accent colors" },
+  { id: "typography", title: "Typography", description: "Font family, sizes, spacing, and heights" },
+  { id: "layout", title: "Layout", description: "Spacing, radius, elevation, and motion" },
+  { id: "interactions", title: "Interactions", description: "Hover, pressed, focus, and disabled states" },
+  { id: "finish", title: "Finish", description: "Export and share your tokens" },
 ] as const;
 
 export type WizardStepId = (typeof WIZARD_STEPS)[number]["id"];

@@ -2,7 +2,7 @@
 
 // Wizard shell. Renders the stepper, the current step component, and the
 // next/back navigation. Step content is supplied by individual step files
-// (StepBrandColor, StepStatusColors, etc.) registered in the steps array.
+// registered in the renderStep switch.
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,26 +35,18 @@ export function WizardShell() {
 
   return (
     <div className="mx-auto max-w-3xl p-6 flex flex-col gap-8 min-h-screen">
-      <header className="flex items-start justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">
-            tokens.shankar.design
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Step {stepIndex + 1} of {WIZARD_STEPS.length}
-          </p>
-        </div>
+      <header className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted-foreground">
+          Step {stepIndex + 1} of {WIZARD_STEPS.length}
+        </p>
         <ThemeToggle />
       </header>
 
-      <div className="space-y-2">
-        <Progress value={progress} />
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-2xl font-semibold tracking-tight">{step.title}</h2>
-          <span className="text-xs text-muted-foreground">
-            {step.description}
-          </span>
-        </div>
+      <Progress value={progress} />
+
+      <div className="space-y-1">
+        <h2 className="text-3xl font-semibold tracking-tight">{step.title}</h2>
+        <p className="text-base text-muted-foreground">{step.description}</p>
       </div>
 
       <div className="flex-1">{renderStep(stepIndex)}</div>
@@ -69,12 +61,12 @@ export function WizardShell() {
           <ChevronLeft />
           Back
         </Button>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {step.title}
         </span>
         <Button onClick={next} disabled={isLast}>
-          Next
-          <ChevronRight />
+          {isLast ? "Export" : "Next"}
+          {!isLast && <ChevronRight />}
         </Button>
       </footer>
     </div>
@@ -84,8 +76,13 @@ export function WizardShell() {
 function renderStep(stepIndex: number) {
   const step = WIZARD_STEPS[stepIndex];
   switch (step.id) {
-    case "brand":
+    case "colors":
       return <StepBrandColor />;
+    case "framework":
+    case "typography":
+    case "layout":
+    case "interactions":
+    case "finish":
     default:
       return <StepPlaceholder title={step.title} />;
   }

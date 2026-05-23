@@ -18,7 +18,7 @@ For the full spec, read `README.md`.
 
 ## Current status
 
-**Phase: 2 in progress. Wizard shell built, StepBrandColor live, 10 step placeholders.**
+**Phase: 2 in progress. Wizard restructured to 6 steps. StepBrandColor live on step 2 (Colors). Building step 1 (Framework) next.**
 
 Done:
 - Scaffold: Next.js 16, TypeScript, Tailwind, pnpm, folder structure
@@ -26,23 +26,11 @@ Done:
 - shadcn/ui foundation set up manually (registry now requires auth, can't init from this container). `components.json` configured, `lib/utils.ts` with `cn()`, Tailwind v4 theme variables in `globals.css`, neutral base color palette, dark variant via `@custom-variant`.
 - UI primitives: `components/ui/button.tsx`, `card.tsx`, `separator.tsx`, `progress.tsx` (all shadcn new-york patterns)
 - Zustand store: `lib/wizard/store.ts` holds `stepIndex` and `config.brandColor` (other config fields added per step)
-- Wizard types: `types/wizard.ts` defines `WIZARD_STEPS` (11 steps) and `WizardConfig`
-- `components/wizard/WizardShell.tsx`: header + progress bar + step container + back/next nav. Renders step components from a switch on `step.id`. Placeholder for unbuilt steps.
+- Wizard types: `types/wizard.ts` defines `WIZARD_STEPS` (6 steps) and `WizardConfig`
+- Wizard steps (6): Framework → Colors → Typography → Layout → Interactions → Finish
+- `components/wizard/WizardShell.tsx`: step counter + theme toggle, progress bar, display-size title + description, step container, back/next nav. Apple-style single-focus hierarchy.
 - `components/wizard/StepBrandColor.tsx`: picker + values card + contrast card (light + dark surfaces) + ramp. Uses Zustand store for state.
-- `src/app/page.tsx`: renders `<WizardShell />` (was the Phase 1 demo).
-- Core types in `src/types/index.ts` (OklchColor, ColorValue, ContrastResult, Ramp)
-- Ambient types for apcach in `src/types/apcach.d.ts` (package ships no .d.ts)
-- `lib/color/value.ts`: canonical helpers (`colorFromOklch`, `colorFromHex`, `colorFromCss`, `formatOklchCss`)
-- `lib/color/contrast.ts`: WCAG check via culori, apcach-based fix suggestion targeting AA-normal (4.5:1)
-- `lib/color/ramp.ts`: shade ramp from a seed color (wraps @14ch/color-palette-generator, strips prefix, normalized to step keys "50".."950")
-- `lib/color/darkMode.ts`: full methodology — surfaces (L=0.13 base, +6% per elevation, brand-hue tint), text (L=0.93/0.7/0.5), brand recalculated against dark surface via apcach with 15% chroma reduction. Also exposes `generateDarkRamp` (ramp seeded from the dark-adjusted brand).
-- `components/color/ColorSwatch.tsx`: shows OKLCH and hex, click either to copy
-- `components/color/ColorPicker.tsx`: react-colorful's HexColorPicker (familiar saturation/lightness + hue strip) plus a hex input. Hex → OKLCH happens internally via colorFromHex.
-- `components/color/ContrastBadge.tsx`: ratio + pass/fail + fix suggestion
-- `components/color/RampStrip.tsx`: visualizes a ramp, click step to copy. Optional `seedStep` prop marks "you are here" on the user's chosen step.
-- `src/app/page.tsx`: Phase 1 demo. Single-column layout, picker → values + contrast → light ramp → dark ramp → mini dark-mode preview.
-- Layout metadata fixed (was "Create Next App")
-- Build green, lint clean, page renders, contrast and fix suggestions verified
+- `src/app/page.tsx`: renders `<WizardShell />`.
 
 Phase 1 UX polish (2026-05-21):
 - Replaced custom OKLCH sliders with react-colorful's standard visual picker. OKLCH is still the math layer; the picker is just the entry point. Designers see the familiar gradient instead of three abstract sliders.
@@ -53,18 +41,15 @@ Phase 1 UX polish (2026-05-21):
 - Tailwind v4 dark variant updated to respond to the `dark` class via `@custom-variant dark (&:where(.dark, .dark *))` in `globals.css`, not just `prefers-color-scheme`.
 
 Next up (Phase 2 continued):
-- `StepStatusColors.tsx`: auto-generate info/success/warning/error from brand hue, allow overrides. Will need a `lib/color/status.ts` helper that derives the four status hues from a single brand hue using known hue offsets.
-- `StepPaletteGenerator.tsx`: wire `pro-color-harmonies` (complementary, analogous, triadic, split-complementary, tetradic). Will need a `lib/color/harmony.ts` wrapper.
-- `lib/color/states.ts`: interaction state generation (hover, pressed, focus, disabled) using OKLCH lightness shifts + `apcach` for contrast targeting.
-- `StepInteractionStates.tsx`: configure states for primary (and optionally secondary) interactive colors.
-- `StepFramework.tsx`: framework picker (Material 3, Radix, Tailwind, W3C DTCG, custom). RadioGroup UI component needed.
-- `StepRoleMapping.tsx`: primary/secondary/tertiary/neutral assignment.
-- `StepScales.tsx`: spacing, typography, radius, elevation, motion.
-- StepDarkMode, StepPreview, StepExport, StepSaveAndShare to follow.
-- Additional UI components as we hit them: Input, Label, RadioGroup, Select, Slider, Tabs, Tooltip, Dialog.
+- `StepFramework.tsx`: framework picker (Material 3, Radix, Tailwind, W3C DTCG, custom). The user picks this first so downstream steps use the correct token naming vocabulary. RadioGroup UI component needed.
+- Expand `StepBrandColor.tsx` (Colors step) to include status colors (auto from brand hue, overridable), optional accent colors (harmonies via `pro-color-harmonies`), and role assignments (primary/secondary/tertiary). All in one step with progressive disclosure.
+- `StepTypography.tsx`: font family, font weights, base size, scale ratio, letter spacing, line height. All editable per step. Live preview.
+- `StepLayout.tsx`: spacing, border radius, elevation/shadows, motion/duration.
+- `StepInteractions.tsx`: hover/pressed/focus/disabled for interactive colors.
+- `StepFinish.tsx`: export (all 7 formats) + save/share.
+- Additional UI components as we hit them: Input, Label, RadioGroup, Select, Slider.
 
 Not yet decided:
-- Wizard state container (Zustand vs React Context vs URL-encoded). Lean toward Zustand for ergonomics, with URL serialization for "save to URL without Firestore" as a bonus.
 - Whether dark-mode brand should floor the target contrast at AA (4.5:1) even when the light brand fails. Currently it preserves the light ratio faithfully — so a failing light brand produces a failing dark brand, with both flagged. Probably correct behavior, but worth a designer check.
 
 ---
@@ -137,6 +122,7 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **One ramp, not two**: briefly experimented with a separate dark-mode ramp seeded from the dark-adjusted brand color, but it ended up ~95% visually identical to the light ramp (the palette generator distributes across the full lightness range either way) and is also not how real design systems work. Material 3, Tailwind, and Radix all share one ramp per color and reference different steps in different modes. The dark mode preview still demonstrates the brand on dark surface — that's what the Phase 2 wizard's `StepDarkMode` will refine.
 - **shadcn/ui set up manually, not via CLI**: as of the rebrand, `pnpm dlx shadcn@latest init` requires auth against `ui.shadcn.com/r/...` which we can't do from this container. shadcn's whole philosophy is "you own the source," so manual setup is on-brand. Deps installed (`@radix-ui/react-*`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `tw-animate-css`), `components.json` written, `globals.css` themed with neutral base color, and components written by hand following the new-york style patterns. If registry auth opens up in the future, `pnpm dlx shadcn add <component>` should still work for new components since the config is already in place.
 - **State management: Zustand**: small, no boilerplate, plays well with Next.js. Store at `lib/wizard/store.ts`. Each step subscribes only to the slice it needs (`useWizard((s) => s.config.brandColor)`) so re-renders stay tight. URL serialization for "save without Firestore" is a future addition we can layer on top without rewriting the store.
+- **Wizard restructured from 11 steps to 6 (2026-05-23)**: 11 steps caused wizard fatigue. Consolidated: Framework → Colors → Typography → Layout → Interactions → Finish. Key collapses: status/palette/roles merged into Colors; typography split from scales into its own step (includes font family, weights, letter spacing, line height); dark-mode review, preview, export, save all merged into Finish ("nothing to review, just take your stuff"). Framework goes FIRST because it sets the token naming vocabulary for all subsequent steps.
 - **Premium Bento design foundation (2026-05-23)**: combined the aesthetic from typeui.sh's `premium` (Apple-inspired) and `bento` (modular card grid) skills. Surface tokens use OKLCH with a hint of warmth (chroma=0.004, hue=70°) so our own UI dogfoods the kind of subtly-tinted neutrals the dark-mode generator outputs. Primary is Apple-style blue (`oklch(0.62 0.19 250)`). Fonts: Inter for body/display, JetBrains Mono for code. Inter feature flags `cv11`, `ss01`, `ss03` for the refined modern Inter look. Mono surfaces get `tnum` + `zero` for aligned tabular digits (matters for our color value displays). Radius scale: 6/8/12/16/20px. Shadows: soft multi-layer Apple-style depth, no harsh single shadow. Transitions: 150ms ease-out on hover/state changes. **Layout iteration (bento grids, hierarchy per screen) is the user's domain, not ours — we built the foundation, they iterate the layout.**
 
 ---
