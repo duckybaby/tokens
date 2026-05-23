@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { WIZARD_STEPS } from "@/types/wizard";
 import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
+import { StepFramework } from "@/components/wizard/StepFramework";
 
 // Placeholder for unimplemented steps. Replaced as each step lands.
 function StepPlaceholder({ title }: { title: string }) {
@@ -76,13 +77,10 @@ export function WizardShell() {
 function renderStep(stepIndex: number) {
   const step = WIZARD_STEPS[stepIndex];
   switch (step.id) {
+    case "framework":
+      return <StepFramework />;
     case "colors":
       return <StepBrandColor />;
-    case "framework":
-    case "typography":
-    case "layout":
-    case "interactions":
-    case "finish":
     default:
       return <StepPlaceholder title={step.title} />;
   }

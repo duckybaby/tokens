@@ -1,10 +1,6 @@
-// Zustand store for wizard state. Holds the in-progress token config plus
-// the current step index. Fields are added to WizardConfig as their step
-// components land.
-
 import { create } from "zustand";
 import type { ColorValue } from "@/types";
-import type { WizardConfig } from "@/types/wizard";
+import type { FrameworkId, WizardConfig } from "@/types/wizard";
 import { WIZARD_STEPS } from "@/types/wizard";
 import { colorFromHex } from "@/lib/color/value";
 
@@ -14,10 +10,12 @@ type WizardStore = {
   setStep: (i: number) => void;
   next: () => void;
   back: () => void;
+  setFramework: (fw: FrameworkId) => void;
   setBrandColor: (color: ColorValue) => void;
 };
 
 const initialConfig: WizardConfig = {
+  framework: "tailwind",
   brandColor: colorFromHex("#3b82f6"),
 };
 
@@ -34,6 +32,8 @@ export const useWizard = create<WizardStore>((set) => ({
     })),
   back: () =>
     set((s) => ({ stepIndex: Math.max(s.stepIndex - 1, 0) })),
+  setFramework: (fw) =>
+    set((s) => ({ config: { ...s.config, framework: fw } })),
   setBrandColor: (color) =>
     set((s) => ({ config: { ...s.config, brandColor: color } })),
 }));

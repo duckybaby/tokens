@@ -3,11 +3,11 @@
 
 import type { ColorValue } from "./index";
 
+export type FrameworkId = "material" | "radix" | "tailwind" | "dtcg" | "custom";
+
 export type WizardConfig = {
+  framework: FrameworkId;
   brandColor: ColorValue;
-  // Other fields added as their steps are built:
-  // statusColors, additionalColors, framework, roleMapping,
-  // interactionStates, spacing, typography, borderRadius, elevation, motion
 };
 
 export const WIZARD_STEPS = [
