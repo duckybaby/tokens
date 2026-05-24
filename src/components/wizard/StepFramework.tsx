@@ -44,18 +44,18 @@ export function StepFramework() {
     <RadioGroup
       value={framework}
       onValueChange={(v) => setFramework(v as FrameworkId)}
-      className="space-y-5"
+      className="space-y-3"
     >
       {FRAMEWORKS.map((fw) => (
         <label
           key={fw.id}
-          className="group relative block cursor-pointer rounded-md border-l-[3px] border-l-transparent py-3 pl-4 transition-all duration-300 ease-out hover:border-l-primary"
+          className="group relative block cursor-pointer border-l-[3px] border-l-transparent py-2 pl-4 transition-all duration-300 ease-out hover:border-l-primary"
           style={{
             backgroundImage: "linear-gradient(90deg, transparent, transparent)",
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundImage =
-              "linear-gradient(90deg, rgba(76,29,149,0.06) 0%, transparent 70%)";
+              "linear-gradient(90deg, rgba(76,29,149,0.1) 0%, transparent 70%)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundImage =
