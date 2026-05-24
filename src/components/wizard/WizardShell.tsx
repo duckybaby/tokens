@@ -39,14 +39,6 @@ export function WizardShell() {
 
   return (
     <div className="mx-auto w-full max-w-[3840px] flex flex-col min-h-screen">
-      {/* Top stepper bar */}
-      <div className="w-full h-3" style={{ backgroundColor: "#222222" }}>
-        <div
-          className="h-full transition-all duration-500 ease-out bg-primary"
-          style={{ width: `${((stepIndex + 1) / WIZARD_STEPS.length) * 100}%` }}
-        />
-      </div>
-
       <div className="flex flex-1">
       {/* Left panel */}
       <div className="flex w-full shrink-0 flex-col lg:w-[65%]">
