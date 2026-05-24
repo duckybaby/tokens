@@ -124,21 +124,22 @@ export function FrameworkPreview() {
     <div className="space-y-5">
       {SECTION_LABELS.map(({ key, label }) => (
         <div key={key} className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <p className="text-[10px] font-medium uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.35)" }}>
             {label}
           </p>
           <div className="space-y-0">
-            {data[key].map((token, i) => (
+            {data[key].slice(0, 4).map((token, i) => (
               <div
                 key={token.name}
                 className={`flex items-baseline justify-between py-1.5 ${
-                  i > 0 ? "border-t border-border/40" : ""
+                  i > 0 ? "border-t" : ""
                 }`}
+                style={{ borderColor: "rgba(255,255,255,0.05)" }}
               >
-                <code className="text-xs font-mono text-foreground truncate mr-3">
+                <code className="text-xs font-mono truncate mr-3" style={{ color: "rgba(255,255,255,0.8)" }}>
                   {token.name}
                 </code>
-                <code className="text-xs font-mono text-muted-foreground shrink-0">
+                <code className="text-xs font-mono shrink-0" style={{ color: "rgba(255,255,255,0.35)" }}>
                   {token.value}
                 </code>
               </div>

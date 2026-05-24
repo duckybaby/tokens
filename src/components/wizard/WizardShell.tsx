@@ -90,21 +90,36 @@ export function WizardShell() {
         </div>
       </div>
 
-      {/* Right panel */}
-      <div className="hidden lg:flex lg:w-[35%] items-center p-6">
+      {/* Right panel — grainient background */}
+      <div className="hidden lg:flex lg:w-[35%] relative overflow-hidden items-center justify-center p-8">
         <div
-          className="flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
-          style={{ border: "1px solid var(--border)" }}
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(145deg, #0D0517 0%, #1A0A2E 25%, #2D1548 55%, #1F0F35 80%, #0D0517 100%)",
+          }}
+        />
+        <svg className="absolute inset-0 w-full h-full opacity-25 pointer-events-none" style={{ mixBlendMode: "overlay" }}>
+          <filter id="grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#grain)" />
+        </svg>
+        <div
+          className="relative z-10 w-full max-w-sm flex flex-col rounded-xl overflow-hidden shadow-lg"
+          style={{
+            background: "rgba(255, 255, 255, 0.06)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+          }}
         >
           <div className="px-5 pt-4 pb-3">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="text-[11px] font-medium uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.45)" }}>
               Preview
             </p>
           </div>
-
-          <Separator />
-
-          <div className="px-5 pt-4 pb-5 overflow-y-auto">
+          <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
+          <div className="px-5 pt-4 pb-5">
             {renderPreview(stepIndex)}
           </div>
         </div>
