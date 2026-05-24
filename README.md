@@ -38,19 +38,14 @@ All libraries are MIT licensed, free, and run client-side.
 
 ## User flow
 
-The wizard runs in 11 steps.
+The wizard runs in 6 steps. Framework is chosen first because it sets the token naming vocabulary for all downstream steps.
 
-1. **Brand color**: pick a primary brand color. Displayed in both OKLCH and RGB. Every color shown anywhere in the tool always shows both formats.
-2. **Status colors**: auto-generate info, success, warning, error from the brand hue. User can override each.
-3. **More colors?**: optional palette harmonies (complementary, analogous, triadic, split-complementary, tetradic) for 2-7 total brand/accent colors.
-4. **Framework**: pick a naming convention (Material 3, Radix, Tailwind, W3C DTCG, or custom). Determines token names, role labels, output structure, and whether semantic aliases are generated.
-5. **Role mapping**: assign colors to roles (primary, secondary, tertiary, neutral). Neutral is auto-generated as a brand-tinted gray scale.
-6. **Interaction states**: configure hover, pressed, focus, disabled for each interactive color. Starting values use OKLCH lightness shifts and `apcach` contrast targeting.
-7. **Scales**: spacing, typography, border radius, shadow/elevation, motion. Each has sensible defaults the user can adjust.
-8. **Dark mode**: generated using OKLCH (see methodology below). Every pairing is AA-checked, failures flagged with a suggested fix. Labeled as "generated starting point, review these pairings."
-9. **Preview**: live mini-UI (card, form, nav, toast, table) rendered entirely with the user's tokens. Light/dark toggle.
-10. **Export**: download as W3C DTCG JSON, Style Dictionary JSON, Tokens Studio JSON, CSS custom properties, Tailwind config, SCSS variables, or raw JSON.
-11. **Save and share**: writes to Firestore, generates a nanoid (e.g. `dkt_7xm2p`), produces a shareable URL with a forkable template page.
+1. **Framework**: pick a naming convention (W3C DTCG, Tailwind, Material Design 3, or Radix). Determines token names, output structure, and how roles are labeled. W3C DTCG is the default.
+2. **Colors**: pick the brand color, see auto-generated status colors (overridable), optionally add accent colors via palette harmonies, assign roles (primary, secondary, tertiary). All in one step with progressive disclosure.
+3. **Typography**: font family, font weights, base size, scale ratio, letter spacing, and line height. All editable per step with a live preview.
+4. **Layout**: spacing scale, border radius, shadow/elevation levels, and motion/duration tokens.
+5. **Interactions**: configure hover, pressed, focus, and disabled states for interactive colors. Starting values use OKLCH lightness shifts and `apcach` contrast targeting.
+6. **Finish**: download tokens in any format (W3C DTCG, Style Dictionary, Tokens Studio, CSS, Tailwind, SCSS, raw JSON). Optionally save to Firestore for a shareable URL. No separate "review" step — users can go back and change anything.
 
 ## Color display rules
 
