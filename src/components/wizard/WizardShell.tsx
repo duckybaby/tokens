@@ -37,7 +37,7 @@ export function WizardShell() {
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="mx-auto max-w-[1920px] flex flex-col min-h-screen">
       {/* Top stepper bar */}
       <div className="w-full h-3" style={{ backgroundColor: "#222222" }}>
         <div
