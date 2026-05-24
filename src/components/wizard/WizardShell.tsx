@@ -8,6 +8,7 @@ import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepFramework } from "@/components/wizard/StepFramework";
 import { FrameworkPreview } from "@/components/wizard/FrameworkPreview";
+import { Grainient } from "@/components/shared/Grainient";
 
 function StepPlaceholder({ title }: { title: string }) {
   return (
@@ -90,20 +91,16 @@ export function WizardShell() {
         </div>
       </div>
 
-      {/* Right panel — grainient background */}
+      {/* Right panel — animated grainient background */}
       <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-center justify-center p-8">
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(145deg, #0D0517 0%, #1A0A2E 25%, #2D1548 55%, #1F0F35 80%, #0D0517 100%)",
-          }}
+        <Grainient
+          timeSpeed={0.15}
+          grainAmount={0.08}
+          contrast={1.3}
+          color1="#2D1548"
+          color2="#4C1D95"
+          color3="#0D0517"
         />
-        <svg className="absolute inset-0 w-full h-full opacity-25 pointer-events-none" style={{ mixBlendMode: "overlay" }}>
-          <filter id="grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#grain)" />
-        </svg>
         <div
           className="relative z-10 w-full max-w-sm flex flex-col rounded-xl overflow-hidden shadow-lg"
           style={{
