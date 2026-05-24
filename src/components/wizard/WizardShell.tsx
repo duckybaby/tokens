@@ -91,7 +91,7 @@ export function WizardShell() {
       </div>
 
       {/* Right panel */}
-      <div className="hidden lg:flex lg:w-[35%] flex-col pt-8 pr-8 pb-8">
+      <div className="hidden lg:flex lg:w-[35%] items-center p-6">
         <div
           className="flex flex-col rounded-xl bg-card overflow-hidden shadow-sm"
           style={{ border: "1px solid var(--border)" }}
