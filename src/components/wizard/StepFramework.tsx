@@ -55,7 +55,7 @@ export function StepFramework() {
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundImage =
-              "linear-gradient(90deg, rgba(76,29,149,0.1) 0%, transparent 70%)";
+              "linear-gradient(90deg, rgba(59,21,96,0.1) 0%, transparent 70%)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundImage =

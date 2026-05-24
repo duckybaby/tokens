@@ -54,7 +54,7 @@
   --popover: #ffffff;
   --popover-foreground: #1a1a1a;
 
-  --primary: #4C1D95;
+  --primary: #3B1560;
   --primary-foreground: #ffffff;
 
   --secondary: #f5f5f4;
@@ -75,7 +75,7 @@
 
   --border: #e5e5e540;
   --input: #e5e5e5;
-  --ring: rgba(76, 29, 149, 0.4);
+  --ring: rgba(59, 21, 96, 0.4);
 }
 
 .dark {
