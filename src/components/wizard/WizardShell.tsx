@@ -37,7 +37,7 @@ export function WizardShell() {
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
   return (
-    <div className="mx-auto max-w-[3840px] flex flex-col min-h-screen">
+    <div className="mx-auto w-full max-w-[3840px] flex flex-col min-h-screen">
       {/* Top stepper bar */}
       <div className="w-full h-3" style={{ backgroundColor: "#222222" }}>
         <div
@@ -48,7 +48,7 @@ export function WizardShell() {
 
       <div className="flex flex-1">
       {/* Left panel */}
-      <div className="flex w-full flex-col lg:w-[65%]">
+      <div className="flex w-full shrink-0 flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-6">
           <div className="flex items-center justify-between">
             <div className="space-y-1">
@@ -91,7 +91,7 @@ export function WizardShell() {
       </div>
 
       {/* Right panel — grainient background */}
-      <div className="hidden lg:flex lg:w-[35%] relative overflow-hidden items-center justify-center p-8">
+      <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-center justify-center p-8">
         <div
           className="absolute inset-0"
           style={{
