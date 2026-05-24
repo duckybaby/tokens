@@ -94,7 +94,7 @@ export function WizardShell() {
       {/* Right panel — animated grainient background */}
       <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-center justify-center p-8">
         <Grainient
-          timeSpeed={0.3}
+          timeSpeed={1}
           grainAmount={0.08}
           contrast={1.3}
           color1="#1A0A2E"
