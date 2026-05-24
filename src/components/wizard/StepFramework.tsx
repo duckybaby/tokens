@@ -49,7 +49,18 @@ export function StepFramework() {
       {FRAMEWORKS.map((fw) => (
         <label
           key={fw.id}
-          className="block cursor-pointer"
+          className="group relative block cursor-pointer rounded-md border-l-[3px] border-l-transparent py-3 pl-4 transition-all duration-300 ease-out hover:border-l-primary"
+          style={{
+            backgroundImage: "linear-gradient(90deg, transparent, transparent)",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundImage =
+              "linear-gradient(90deg, rgba(76,29,149,0.06) 0%, transparent 70%)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundImage =
+              "linear-gradient(90deg, transparent, transparent)";
+          }}
         >
           <div className="flex items-center gap-4">
             <RadioGroupItem value={fw.id} className="shrink-0" />
