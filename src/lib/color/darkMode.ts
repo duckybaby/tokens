@@ -1,146 +1,47 @@
-// Dark mode token generation. Not simple ramp inversion. Implements the
-// methodology in README.md:
+// Dark mode color generation via @ant-design/colors.
 //
-//   1. Surfaces: base L=0.12-0.15, +5-8% lightness per elevation level,
-//      tinted toward brand hue with C=0.005-0.01 for subtle warmth.
-//   2. Text: primary L=0.93 (off-white), secondary L=0.7, tertiary L=0.5.
-//      Pure white is never used for body text.
-//   3. Brand/accent: same hue, lightness adjusted to maintain the same WCAG
-//      contrast against the dark surface as the light version had against
-//      the light surface. Chroma reduced 15% to prevent neon.
-//   4. Interaction states: recalculated from scratch using apcach against
-//      the dark surface, not derived from light-mode states.
-//   5. Shadows -> elevation: surfaces themselves get lighter per level.
+// AD's generate() returns a 10-step ramp tuned for the requested theme
+// against the requested background. For dark mode, theme="dark" rotates
+// hue and adjusts saturation/value to look right on a dark surface — the
+// thing the OKLCH-based methodology was supposed to do but kept producing
+// surprises (gamut clipping, contrast targeting that looked off).
+//
+// We use step 6 (index 5) as the "primary" position — that's AD's
+// convention for the seed-equivalent slot in their ramps. Step 1 is the
+// lightest, step 10 is the darkest; step 6 reads as "your color, tinted
+// for this theme."
+//
+// The dark surface (#171717) matches the .dark { --background } token in
+// globals.css. Keeping these aligned means the generated dark variants
+// are tuned against the actual surface they'll render on.
 
-import { apcach, apcachToCss, crToBg } from "apcach";
-import type { ColorValue, OklchColor } from "@/types";
-import { colorFromCss, colorFromOklch } from "./value";
-import { contrastRatio } from "./contrast";
+import { generate } from "@ant-design/colors";
 
-const SURFACE_BASE_L = 0.13;
-const SURFACE_TINT_C = 0.008;
-const SURFACE_ELEVATION_STEP = 0.06;
+export const DARK_SURFACE_HEX = "#171717";
 
-const TEXT_PRIMARY_L = 0.93;
-const TEXT_SECONDARY_L = 0.7;
-const TEXT_TERTIARY_L = 0.5;
-const TEXT_NEUTRAL_C = 0.005;
+// AD's convention: step 6 is the seed-equivalent for the theme.
+const PRIMARY_INDEX = 5;
 
-const BRAND_CHROMA_REDUCTION = 0.85; // keep 85% of original chroma
-
-export type DarkSurfaces = {
-  base: ColorValue;
-  elevated: ColorValue[]; // one per elevation level
-};
-
-export type DarkText = {
-  primary: ColorValue;
-  secondary: ColorValue;
-  tertiary: ColorValue;
-};
-
-export type DarkBrand = {
-  color: ColorValue;
-  targetRatio: number; // the contrast we aimed for, for the audit trail
-};
-
-export type DarkModeTokens = {
-  surfaces: DarkSurfaces;
-  text: DarkText;
-  brand: DarkBrand;
-};
-
-export function generateDarkSurfaces(
-  brandHue: number,
-  elevationLevels = 5
-): DarkSurfaces {
-  const base = colorFromOklch({
-    l: SURFACE_BASE_L,
-    c: SURFACE_TINT_C,
-    h: brandHue,
+/**
+ * Dark-mode variant of a light color. Returns a single hex tuned to read
+ * well against the dark surface. Use for the "what does this color look
+ * like in dark mode" preview and for the dark-mode export tokens.
+ */
+export function generateDarkVariant(lightHex: string): string {
+  const ramp = generate(lightHex, {
+    theme: "dark",
+    backgroundColor: DARK_SURFACE_HEX,
   });
-
-  const elevated: ColorValue[] = [];
-  for (let i = 1; i <= elevationLevels; i++) {
-    elevated.push(
-      colorFromOklch({
-        l: SURFACE_BASE_L + i * SURFACE_ELEVATION_STEP,
-        c: SURFACE_TINT_C,
-        h: brandHue,
-      })
-    );
-  }
-
-  return { base, elevated };
+  return ramp[PRIMARY_INDEX] ?? lightHex;
 }
 
-export function generateDarkText(brandHue: number): DarkText {
-  return {
-    primary: colorFromOklch({
-      l: TEXT_PRIMARY_L,
-      c: TEXT_NEUTRAL_C,
-      h: brandHue,
-    }),
-    secondary: colorFromOklch({
-      l: TEXT_SECONDARY_L,
-      c: TEXT_NEUTRAL_C,
-      h: brandHue,
-    }),
-    tertiary: colorFromOklch({
-      l: TEXT_TERTIARY_L,
-      c: TEXT_NEUTRAL_C,
-      h: brandHue,
-    }),
-  };
-}
-
-// Maintain the same contrast against the dark surface as the light brand
-// color had against the light surface. apcach finds an OKLCH lightness that
-// hits the target ratio while keeping h constant and chroma reduced.
-export function generateDarkBrand(
-  lightBrand: ColorValue,
-  lightSurface: ColorValue,
-  darkSurface: ColorValue
-): DarkBrand {
-  const targetRatio = round(contrastRatio(lightBrand, lightSurface), 2);
-  const reducedChroma = lightBrand.oklch.c * BRAND_CHROMA_REDUCTION;
-
-  try {
-    const generated = apcach(
-      crToBg(darkSurface.hex, targetRatio, "wcag", "auto"),
-      reducedChroma,
-      lightBrand.oklch.h
-    );
-    const oklchCss = apcachToCss(generated, "oklch");
-    return {
-      color: colorFromCss(oklchCss),
-      targetRatio,
-    };
-  } catch {
-    // Fallback: invert lightness, keep hue, reduce chroma.
-    const fallback: OklchColor = {
-      l: 1 - lightBrand.oklch.l,
-      c: reducedChroma,
-      h: lightBrand.oklch.h,
-    };
-    return {
-      color: colorFromOklch(fallback),
-      targetRatio,
-    };
-  }
-}
-
-export function generateDarkMode(
-  lightBrand: ColorValue,
-  lightSurface: ColorValue
-): DarkModeTokens {
-  const surfaces = generateDarkSurfaces(lightBrand.oklch.h);
-  const text = generateDarkText(lightBrand.oklch.h);
-  const brand = generateDarkBrand(lightBrand, lightSurface, surfaces.base);
-  return { surfaces, text, brand };
-}
-
-function round(n: number, dp: number): number {
-  const f = 10 ** dp;
-  return Math.round(n * f) / f;
+/**
+ * Full 10-step dark ramp for a light color. Useful later for generating
+ * dark hover / border / focus states off the same seed.
+ */
+export function generateDarkRamp(lightHex: string): string[] {
+  return generate(lightHex, {
+    theme: "dark",
+    backgroundColor: DARK_SURFACE_HEX,
+  });
 }

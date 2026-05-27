@@ -1,15 +1,13 @@
 // Core shared types. Used across lib/color, lib/tokens, and component props.
-
-export type OklchColor = {
-  l: number; // 0..1
-  c: number; // 0..~0.4
-  h: number; // 0..360
-};
+//
+// Hex-only model (2026-05-26): the earlier OKLCH-based ColorValue (which
+// carried both an OklchColor object and a cssOklch string alongside hex)
+// was retired. All internal color math now runs on hex strings, with HSL
+// used where lightness/saturation manipulation is needed (via culori).
 
 export type ColorValue = {
-  oklch: OklchColor;
+  /** Normalized hex string, lowercase, e.g. "#3b82f6". */
   hex: string;
-  cssOklch: string; // e.g. "oklch(65% 0.18 250)"
 };
 
 export type ContrastLevel =
@@ -21,7 +19,6 @@ export type ContrastLevel =
 export type ContrastPasses = Record<ContrastLevel, boolean>;
 
 export type ContrastFix = {
-  oklch: OklchColor;
   hex: string;
   ratio: number;
 };
@@ -29,8 +26,9 @@ export type ContrastFix = {
 export type ContrastResult = {
   ratio: number;
   passes: ContrastPasses;
-  // Nearest OKLCH lightness that hits the AA-normal target (4.5:1), keeping h/c.
-  // null when the input already passes AA-normal.
+  // Nearest hex that hits the AA-normal target (4.5:1), keeping hue and
+  // saturation constant via HSL binary search on lightness. null when the
+  // input already passes AA-normal, or when no L can hit the target.
   fixAaNormal: ContrastFix | null;
 };
 

@@ -1,8 +1,7 @@
 "use client";
 
 // ColorSwatch: the only component that renders a color value.
-// Always shows the OKLCH and hex values side by side. Click either to copy.
-// Per CLAUDE.md architecture rule 2: every color displayed shows both formats.
+// Shows the hex value next to the swatch. Click to copy.
 
 import { useState } from "react";
 import type { ColorValue } from "@/types";
@@ -30,8 +29,7 @@ export function ColorSwatch({ color, size = "md", label }: Props) {
             {label}
           </span>
         )}
-        <CopyValue value={color.cssOklch} />
-        <CopyValue value={color.hex} />
+        <CopyValue value={color.hex.toUpperCase()} />
       </div>
     </div>
   );

@@ -42,8 +42,8 @@ export function ContrastBadge({
       {!pass && showFix && result.fixAaNormal && target === 4.5 && (
         <p className="text-zinc-600 dark:text-zinc-400">
           Try{" "}
-          <span className="font-mono">
-            L={result.fixAaNormal.oklch.l}
+          <span className="font-mono uppercase">
+            {result.fixAaNormal.hex}
           </span>{" "}
           for {result.fixAaNormal.ratio}:1
         </p>

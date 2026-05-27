@@ -8,6 +8,7 @@ import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepFramework } from "@/components/wizard/StepFramework";
 import { FrameworkPreview } from "@/components/wizard/FrameworkPreview";
+import { ColorsPreview } from "@/components/wizard/ColorsPreview";
 import { Grainient } from "@/components/shared/Grainient";
 
 function StepPlaceholder({ title }: { title: string }) {
@@ -38,8 +39,8 @@ export function WizardShell() {
   const isLast = stepIndex === WIZARD_STEPS.length - 1;
 
   return (
-    <div className="mx-auto w-full max-w-[3840px] flex flex-col min-h-screen">
-      <div className="flex flex-1">
+    <div className="mx-auto w-full max-w-[3840px] flex flex-col h-dvh overflow-hidden">
+      <div className="flex flex-1 min-h-0">
       {/* Left panel */}
       <div className="flex w-full shrink-0 flex-col lg:w-[65%]">
         <div className="flex flex-1 flex-col px-8 pt-8 pb-6">
@@ -135,6 +136,8 @@ function renderPreview(stepIndex: number) {
   switch (step.id) {
     case "framework":
       return <FrameworkPreview />;
+    case "colors":
+      return <ColorsPreview />;
     default:
       return <PreviewPlaceholder />;
   }

@@ -1,111 +1,153 @@
 "use client";
 
-// First step: pick the brand color. The user chooses a single primary
-// color which seeds every downstream calculation (status colors from
-// brand hue, neutral ramp, dark-mode adjustments).
+// Colors step, left panel. Input only — every result lives in the right-
+// panel ColorsPreview, per UX principle 2 (input left, output right).
+//
+// Four accordion sections, in order:
+//   • Brand     — required, open by default. Single picker.
+//   • Status    — required, collapsed by default. 4 fixed rows
+//                 (success/error/warning/info), each a swatch+popover picker.
+//   • Secondary — optional, collapsed. 0-3 accent pickers (next chunk).
+//   • Tertiary  — optional, collapsed. 0-8 accent pickers (next chunk).
 
-import { useMemo } from "react";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { ColorPicker } from "@/components/color/ColorPicker";
-import { ColorSwatch } from "@/components/color/ColorSwatch";
-import { ContrastBadge } from "@/components/color/ContrastBadge";
-import { RampStrip } from "@/components/color/RampStrip";
-import { checkContrast } from "@/lib/color/contrast";
-import { generateRamp } from "@/lib/color/ramp";
-import { colorFromOklch } from "@/lib/color/value";
+import { ColorPickerPopover } from "@/components/color/ColorPickerPopover";
 import { useWizard } from "@/lib/wizard/store";
-
-const WHITE_SURFACE = colorFromOklch({ l: 1, c: 0, h: 0 });
-const BLACK_SURFACE = colorFromOklch({ l: 0.13, c: 0, h: 0 });
+import { STATUS_KEYS, type StatusKey } from "@/lib/color/status";
+import type { ColorValue } from "@/types";
 
 export function StepBrandColor() {
+  return (
+    <Accordion type="multiple" defaultValue={["brand"]}>
+      <AccordionItem value="brand">
+        <AccordionTrigger>Brand color</AccordionTrigger>
+        <AccordionContent>
+          <BrandSection />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="status">
+        <AccordionTrigger>Status colors</AccordionTrigger>
+        <AccordionContent>
+          <StatusSection />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="secondary">
+        <AccordionTrigger>
+          <span className="flex items-baseline gap-3">
+            Secondary colors
+            <OptionalTag>up to 3</OptionalTag>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <PlaceholderRow message="Coming next: pick up to three accent colors." />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="tertiary">
+        <AccordionTrigger>
+          <span className="flex items-baseline gap-3">
+            Tertiary colors
+            <OptionalTag>up to 8</OptionalTag>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <PlaceholderRow message="Coming next: pick up to eight tertiary colors." />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+function BrandSection() {
   const brand = useWizard((s) => s.config.brandColor);
   const setBrandColor = useWizard((s) => s.setBrandColor);
 
-  const ramp = useMemo(() => generateRamp(brand), [brand]);
-  const contrastOnWhite = useMemo(
-    () => checkContrast(brand, WHITE_SURFACE),
-    [brand],
-  );
-  const contrastOnBlack = useMemo(
-    () => checkContrast(brand, BLACK_SURFACE),
-    [brand],
-  );
-
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Pick your brand color</CardTitle>
-          <CardDescription>
-            One color, used as the seed for everything downstream.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ColorPicker value={brand} onChange={setBrandColor} />
-        </CardContent>
-      </Card>
-
-      <div className="space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Values</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ColorSwatch color={brand} label="brand" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Contrast</CardTitle>
-            <CardDescription>
-              How your color reads on light and dark surfaces.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">
-                On white surface
-              </p>
-              <ContrastBadge
-                fg={brand}
-                bg={WHITE_SURFACE}
-                result={contrastOnWhite}
-              />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">
-                On dark surface
-              </p>
-              <ContrastBadge
-                fg={brand}
-                bg={BLACK_SURFACE}
-                result={contrastOnBlack}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="md:col-span-2">
-        <CardHeader>
-          <CardTitle className="text-base">Generated ramp</CardTitle>
-          <CardDescription>
-            One ramp, used in both modes by referencing different steps.
-            Your chosen color sits at step 500.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RampStrip ramp={ramp} seedStep="500" />
-        </CardContent>
-      </Card>
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        The main brand color. Buttons, links, and other interactive
+        elements use it.
+      </p>
+      <ColorPicker value={brand} onChange={setBrandColor} />
     </div>
   );
+}
+
+function StatusSection() {
+  const statusColors = useWizard((s) => s.config.statusColors);
+  const statusLabels = useWizard((s) => s.config.statusLabels);
+  const setStatusColor = useWizard((s) => s.setStatusColor);
+
+  return (
+    <div className="max-w-md space-y-3">
+      <p className="text-sm text-muted-foreground">
+        Click any swatch to pick. Defaults are Tailwind&apos;s standard set
+        and a good starting point.
+      </p>
+      <div className="space-y-1">
+        {STATUS_KEYS.map((key) => (
+          <StatusRow
+            key={key}
+            statusKey={key}
+            label={statusLabels[key]}
+            color={statusColors[key]}
+            onChange={(next) => setStatusColor(key, next)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StatusRow({
+  statusKey,
+  label,
+  color,
+  onChange,
+}: {
+  statusKey: StatusKey;
+  label: string;
+  color: ColorValue;
+  onChange: (next: ColorValue) => void;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-muted/40">
+      <ColorPickerPopover
+        value={color}
+        onChange={onChange}
+        trigger={
+          <button
+            type="button"
+            aria-label={`Pick ${statusKey} color`}
+            className="h-8 w-8 shrink-0 rounded-md border border-black/10 shadow-2xs ring-offset-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:border-white/10"
+            style={{ backgroundColor: color.hex }}
+          />
+        }
+      />
+      <span className="text-sm font-medium">{label}</span>
+      <span className="ml-auto font-mono text-[11px] uppercase tabular-nums text-muted-foreground">
+        {color.hex}
+      </span>
+    </div>
+  );
+}
+
+function OptionalTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-[11px] font-normal uppercase tracking-widest text-muted-foreground">
+      optional · {children}
+    </span>
+  );
+}
+
+function PlaceholderRow({ message }: { message: string }) {
+  return <p className="text-sm text-muted-foreground">{message}</p>;
 }
