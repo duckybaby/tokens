@@ -45,6 +45,8 @@
 
   --animate-accordion-down: accordion-down 200ms ease-out;
   --animate-accordion-up: accordion-up 200ms ease-out;
+  --animate-reveal-down: reveal-down 260ms ease-out;
+  --animate-reveal-up: reveal-up 220ms ease-in forwards;
 }
 
 @keyframes accordion-down {
@@ -55,6 +57,23 @@
 @keyframes accordion-up {
   from { height: var(--radix-accordion-content-height); }
   to { height: 0; }
+}
+
+/* New secondary/tertiary picker sliding in. Animating grid-template-rows
+   from 0fr to 1fr grows the row from zero to its content height, so the
+   dashed "add" button below it glides down. The wrapper needs an
+   overflow-hidden child for the clip to work. */
+@keyframes reveal-down {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+
+/* Reverse of reveal-down: collapses a removed picker so the list and the
+   dashed button slide up to close the gap. `forwards` holds the collapsed
+   state until the element unmounts (set on the keyframe usage in @theme). */
+@keyframes reveal-up {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
 }
 
 :root {
@@ -149,4 +168,31 @@
   [class*="font-mono"] {
     font-feature-settings: "tnum" 1, "zero" 1;
   }
+}
+
+/* Themed scrollbar for scrolling panels. Replaces the default grey
+   scrollbar with a thin, rounded, semi-transparent thumb built from the
+   muted-foreground token. On hover it darkens a little instead of falling
+   back to the browser's default grey. The transparent border + content-box
+   clip keep the visible thumb narrow with padding around it. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent)
+    transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--muted-foreground) 28%, transparent);
+  border-radius: 9999px;
+  border: 4px solid transparent;
+  background-clip: content-box;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--muted-foreground) 48%, transparent);
 }

@@ -20,10 +20,10 @@ export const STATUS_KEYS: readonly StatusKey[] = [
 ] as const;
 
 export const DEFAULT_STATUS_LABELS: Record<StatusKey, string> = {
-  success: "success",
-  error: "error",
-  warning: "warning",
-  info: "info",
+  success: "Success",
+  error: "Error",
+  warning: "Warning",
+  info: "Info",
 };
 
 // Default starting values. Picked from Tailwind so the wizard ships with

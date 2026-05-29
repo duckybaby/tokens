@@ -18,7 +18,18 @@ export type WizardConfig = {
   // right now but the field stays so we can wire it back later without a
   // state migration.
   statusLabels: Record<StatusKey, string>;
+  // Optional accent colors (0-3). Empty by default; the user adds them in
+  // the Secondary Colors section. Each starts as a random accent on add,
+  // then it's tunable like any other picker. The `id` is a stable key so
+  // the list can animate add/remove cleanly.
+  secondaryColors: AccentColor[];
+  // Optional tertiary accent colors (0-8). Same shape and behavior as
+  // secondaryColors, just a larger cap.
+  tertiaryColors: AccentColor[];
 };
+
+// One optional accent color: a stable id plus its sRGB hex.
+export type AccentColor = { id: string; hex: string };
 
 export const WIZARD_STEPS = [
   { id: "framework", title: "Framework", description: "Choose how your tokens are named" },

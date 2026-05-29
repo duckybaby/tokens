@@ -42,9 +42,9 @@ export function WizardShell() {
     <div className="mx-auto w-full max-w-[3840px] flex flex-col h-dvh overflow-hidden">
       <div className="flex flex-1 min-h-0">
       {/* Left panel */}
-      <div className="flex w-full shrink-0 flex-col lg:w-[65%]">
-        <div className="flex flex-1 flex-col px-8 pt-8 pb-6">
-          <div className="flex items-center justify-between">
+      <div className="flex w-full shrink-0 flex-col min-h-0 lg:w-[65%]">
+        <div className="flex flex-1 flex-col min-h-0 pt-8 pb-6">
+          <div className="flex items-center justify-between px-8">
             <div className="space-y-1">
               <div className="flex items-baseline gap-3">
                 <h1 className="text-3xl font-semibold tracking-tight">
@@ -76,9 +76,11 @@ export function WizardShell() {
             </div>
           </div>
 
-          <Separator className="mt-6" />
+          <div className="mt-6 px-8">
+            <Separator />
+          </div>
 
-          <div className="mt-6 flex-1 overflow-y-auto">
+          <div className="mt-6 flex-1 overflow-y-auto px-8 pb-12 scroll-thin">
             {renderStep(stepIndex)}
           </div>
         </div>
