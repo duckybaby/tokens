@@ -22,7 +22,7 @@ For the full spec, read `README.md`.
 
 Done:
 - Scaffold: Next.js 16, TypeScript, Tailwind v4, pnpm, folder structure
-- Color libs installed (culori, @ant-design/colors, @uiw/react-color, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase, ogl). Orphans (no longer imported, safe to `pnpm remove`): `apcach` (left over from the 2026-05-26 hex-only refactor), `@material/material-color-utilities` (left over from the 2026-05-27 status auto-derivation that's since been ripped out — see decisions log), `react-colorful` (replaced by @uiw/react-color primitives in the picker rewrite).
+- Color libs installed (culori, @ant-design/colors, @uiw/react-color, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase, ogl). The 2026-05-27 cleanup removed three orphans that the refactors left behind: `apcach`, `@material/material-color-utilities`, `react-colorful`.
 - shadcn/ui foundation set up manually (registry requires auth). `components.json`, `lib/utils.ts` with `cn()`, themed `globals.css`, dark variant via `@custom-variant`.
 - UI primitives: `components/ui/button.tsx` (pill-shaped, glow hover), `card.tsx`, `separator.tsx`, `progress.tsx`, `radio-group.tsx`, `accordion.tsx`, `popover.tsx`, `slider.tsx` (all Radix wrappers in the shadcn pattern)
 - Zustand store: `lib/wizard/store.ts` holds `stepIndex`, `config.framework`, `config.brandColor`, `config.statusColors`, `config.statusLabels` (+ `setStatusColor`, `renameStatus` actions)
@@ -111,11 +111,10 @@ Follow Ducky's writing rules for all UI copy, README, comments, and commit messa
 | `tailwindcss` 4 | Styling | Postcss plugin, `@custom-variant dark` for class-based dark mode |
 | `culori` | Color math | Hex parsing, `wcagContrast()`, HSL conversion for lightness/saturation tuning |
 | `@ant-design/colors` | Dark mode variants | HSV-based 10-step ramp tuned per theme + background. Used for both brand and status dark variants in `lib/color/darkMode.ts`. |
-| `@uiw/react-color` | Color picker primitives | Composed `Saturation` + vertical `Hue` + hex/RGB inputs in `components/color/ColorPicker.tsx`. Replaced react-colorful in the picker rewrite. |
+| `@uiw/react-color` | Color picker primitives | Composed `Wheel` (hue + saturation) + `ShadeSlider` (value) + hex/RGB inputs in `components/color/ColorPicker.tsx`. Replaced react-colorful in the picker rewrite. |
 | `pro-color-harmonies` | Palette harmonies | Used for accent harmonies in upcoming Secondary/Tertiary work |
 | `@14ch/color-palette-generator` | Shade ramps | Full ramp generation with light/dark text mapping |
 | `ogl` | WebGL | Powers the Grainient animated background |
-| `react-colorful` | Color picker | Familiar saturation/lightness + hue strip |
 | `zustand` | State management | Wizard config store |
 | `nanoid` | Short IDs | Prefixed with `dkt_` for shareable URLs |
 | `firebase` | Persistence | Phase 4 only. Firestore + App Check |
@@ -140,7 +139,7 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **Fix suggestions target AA-normal (4.5:1) only**: one suggestion is clearer than four.
 - **Ramp prefix stripped**: normalize to step keys "50"-"950", re-attach label at export.
 - **`minimum-release-age=4320` (3 days) in `.npmrc`**: supply-chain safety.
-- **pnpm 11 build-script allowlist lives in `pnpm-workspace.yaml`**: `onlyBuiltDependencies` for 4 packages. First clone: `pnpm install && pnpm approve-builds && pnpm install`.
+- **pnpm 11 build-script allowlist lives in `pnpm-workspace.yaml`**: `allowBuilds` map (name → true) for 4 packages (@firebase/util, protobufjs, sharp, unrs-resolver). pnpm 11 replaced the old `onlyBuiltDependencies` array with `allowBuilds`; the legacy key was removed on 2026-05-27. First clone: `pnpm install`, then if it reports ignored builds run `pnpm approve-builds` and re-install.
 - **Picker: react-colorful, not custom OKLCH sliders**: designers want familiar gradients.
 - **One ramp, not two**: real design systems share one ramp, reference different steps per mode.
 - **shadcn/ui set up manually, not via CLI**: registry requires auth.

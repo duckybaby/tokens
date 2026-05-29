@@ -3,8 +3,3 @@ allowBuilds:
   protobufjs: true
   sharp: true
   unrs-resolver: true
-onlyBuiltDependencies:
-  - "@firebase/util"
-  - protobufjs
-  - sharp
-  - unrs-resolver

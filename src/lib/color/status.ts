@@ -6,7 +6,7 @@
 // History: this file used to contain a generator (HSL anchors, then
 // Material Color Utilities). Both were dropped on 2026-05-27 when the user
 // decided that picking statuses is a designer's job, not the wizard's.
-// MCU is now an orphan dep — safe to `pnpm remove @material/material-color-utilities`.
+// Material Color Utilities has since been removed from the dependencies.
 
 export type StatusKey = "success" | "error" | "warning" | "info";
 

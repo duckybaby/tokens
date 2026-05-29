@@ -1,5 +1,5 @@
 // ContrastBadge: shows a WCAG ratio and pass/fail for a fg/bg pair.
-// On failure, optionally shows the apcach-computed fix suggestion.
+// On failure, optionally shows the computed fix suggestion.
 
 import type { ColorValue, ContrastResult } from "@/types";
 

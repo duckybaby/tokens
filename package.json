@@ -11,7 +11,6 @@
   "dependencies": {
     "@14ch/color-palette-generator": "^1.0.2",
     "@ant-design/colors": "^8.0.1",
-    "@material/material-color-utilities": "^0.4.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-popover": "^1.1.15",
@@ -22,7 +21,6 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@uiw/react-color": "^2.10.3",
-    "apcach": "^0.6.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "culori": "^4.0.2",
@@ -33,7 +31,6 @@
     "ogl": "^1.0.11",
     "pro-color-harmonies": "^0.8.0",
     "react": "19.2.4",
-    "react-colorful": "^5.7.0",
     "react-dom": "19.2.4",
     "tailwind-merge": "^3.6.0",
     "zustand": "^5.0.13"
