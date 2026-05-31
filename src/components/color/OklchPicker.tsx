@@ -38,6 +38,12 @@ type Props = {
   /** When set, a remove (×) button shows at the end of the result bar.
    *  Used by the optional secondary/tertiary pickers. */
   onRemove?: () => void;
+  /** Which channels to expose as sliders, in H/C/L order. Defaults to all
+   *  three. The neutral picker passes ["l"] for a lightness-only control. */
+  channels?: OklchChannel[];
+  /** Force chroma to 0 on every edit so the output is a pure gray. Used by
+   *  the neutral picker, where only lightness is meaningful. */
+  lockChroma?: boolean;
 };
 
 type PanelConfig = {
@@ -55,12 +61,21 @@ const PANELS: PanelConfig[] = [
   { short: "L", label: "Lightness", channel: "l", step: 0.001 },
 ];
 
+// Static column classes per visible-slider count, so Tailwind keeps them.
+const ROW_COLS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+};
+
 export function OklchPicker({
   value,
   onChange,
   layout = "row",
   label,
   onRemove,
+  channels,
+  lockChroma = false,
 }: Props) {
   const [oklch, setOklch] = useState<Oklch3>(() => hexToOklch(value.hex));
   const [lastHex, setLastHex] = useState(value.hex);
@@ -72,11 +87,20 @@ export function OklchPicker({
 
   function setChannel(channel: OklchChannel, v: number) {
     const next = { ...oklch, [channel]: v };
+    if (lockChroma) next.c = 0;
     setOklch(next);
     const hex = oklchToHex(next);
     setLastHex(hex); // mark our own edit so the sync guard skips it
     onChange(colorFromHex(hex));
   }
+
+  // Panels to show. Default to all three; neutral passes ["l"]. lockChroma
+  // also zeroes the gradient base so the lightness track reads as a clean
+  // black-to-white gray, not a tinted sweep.
+  const visiblePanels = channels
+    ? PANELS.filter((p) => channels.includes(p.channel))
+    : PANELS;
+  const gradientBase = lockChroma ? { ...oklch, c: 0 } : oklch;
 
   function commitHex(raw: string) {
     const cleaned = raw.startsWith("#") ? raw.slice(1) : raw;
@@ -120,10 +144,10 @@ export function OklchPicker({
           field above is the precise control. */}
       <div
         className={cn(
-          layout === "row" ? "grid grid-cols-3 gap-4" : "space-y-3",
+          layout === "row" ? cn("grid gap-4", ROW_COLS[visiblePanels.length]) : "space-y-3",
         )}
       >
-        {PANELS.map((p) => {
+        {visiblePanels.map((p) => {
           const [min, max] = CHANNEL_RANGE[p.channel];
           return (
             <div key={p.channel} className="flex items-center gap-2.5">
@@ -136,7 +160,7 @@ export function OklchPicker({
                   min={min}
                   max={max}
                   step={p.step}
-                  gradient={channelGradient(p.channel, oklch)}
+                  gradient={channelGradient(p.channel, gradientBase)}
                   onValueChange={(v) => setChannel(p.channel, v)}
                   ariaLabel={p.label}
                 />

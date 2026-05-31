@@ -31,10 +31,3 @@ export type ContrastResult = {
   // input already passes AA-normal, or when no L can hit the target.
   fixAaNormal: ContrastFix | null;
 };
-
-export type Ramp = {
-  // Keys like "50", "100", ..., "950". Values are hex strings.
-  steps: Record<string, string>;
-  // The original seed color the ramp was derived from.
-  seed: ColorValue;
-};

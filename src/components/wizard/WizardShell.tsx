@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -9,6 +10,7 @@ import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepFramework } from "@/components/wizard/StepFramework";
 import { FrameworkPreview } from "@/components/wizard/FrameworkPreview";
 import { ColorsPreview } from "@/components/wizard/ColorsPreview";
+import { PreviewModeToggle } from "@/components/wizard/PreviewModeToggle";
 import { Grainient } from "@/components/shared/Grainient";
 
 function StepPlaceholder({ title }: { title: string }) {
@@ -33,6 +35,13 @@ export function WizardShell() {
   const stepIndex = useWizard((s) => s.stepIndex);
   const next = useWizard((s) => s.next);
   const back = useWizard((s) => s.back);
+
+  // Load saved selections from localStorage after mount. The store uses
+  // skipHydration, so this is the one place that rehydrates, keeping the
+  // server and first client render on defaults (no hydration mismatch).
+  useEffect(() => {
+    void useWizard.persist.rehydrate();
+  }, []);
 
   const step = WIZARD_STEPS[stepIndex];
   const isFirst = stepIndex === 0;
@@ -86,8 +95,10 @@ export function WizardShell() {
         </div>
       </div>
 
-      {/* Right panel — animated grainient background */}
-      <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-center justify-center p-8">
+      {/* Right panel — animated grainient background. The card stretches to
+          fill the panel height so the Colors preview can flex up to 16
+          ramps into the available space without scrolling. */}
+      <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-stretch justify-center p-8">
         <Grainient
           timeSpeed={1}
           grainAmount={0.08}
@@ -97,7 +108,7 @@ export function WizardShell() {
           color3="#08030F"
         />
         <div
-          className="relative z-10 w-full max-w-sm flex flex-col rounded-xl overflow-hidden shadow-lg"
+          className="relative z-10 w-full max-w-sm flex flex-col min-h-0 rounded-xl overflow-hidden shadow-lg"
           style={{
             background: "rgba(255, 255, 255, 0.06)",
             backdropFilter: "blur(20px)",
@@ -105,13 +116,14 @@ export function WizardShell() {
             border: "1px solid rgba(255, 255, 255, 0.08)",
           }}
         >
-          <div className="px-5 pt-4 pb-3">
+          <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
             <p className="text-[11px] font-medium uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.45)" }}>
               Preview
             </p>
+            {step.id === "colors" && <PreviewModeToggle />}
           </div>
           <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
-          <div className="px-5 pt-4 pb-5">
+          <div className="min-h-0 flex-1 overflow-hidden px-5 pt-4 pb-5">
             {renderPreview(stepIndex)}
           </div>
         </div>

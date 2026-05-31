@@ -1,0 +1,31 @@
+// View state for the Colors preview, kept separate from the wizard config
+// store. It is ephemeral UI state (which preview tab shows, which mode is
+// being edited/previewed), not part of the token config, so it is not
+// persisted and not exported.
+//
+// Shared between WizardShell (renders the controls in the Preview header
+// and near the title) and ColorsPreview (renders the matching content).
+
+import { create } from "zustand";
+import type { ColorMode } from "@/types/wizard";
+
+// The "Dark mode" tab is gone: dark is now a mode toggle (sun/moon), not a
+// separate view. Both tabs re-render for whichever mode is active.
+export type ColorsView = "all" | "readability";
+
+type PreviewViewStore = {
+  colorsView: ColorsView;
+  setColorsView: (view: ColorsView) => void;
+  // Preferred mode to edit/preview when both modes are enabled. The
+  // effective mode (this clamped to what's enabled) is computed by
+  // useEffectiveMode; components should use that, not this raw value.
+  activeMode: ColorMode;
+  setActiveMode: (mode: ColorMode) => void;
+};
+
+export const usePreviewView = create<PreviewViewStore>((set) => ({
+  colorsView: "all",
+  setColorsView: (view) => set({ colorsView: view }),
+  activeMode: "light",
+  setActiveMode: (mode) => set({ activeMode: mode }),
+}));

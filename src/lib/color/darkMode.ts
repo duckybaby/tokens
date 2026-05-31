@@ -45,3 +45,28 @@ export function generateDarkRamp(lightHex: string): string[] {
     backgroundColor: DARK_SURFACE_HEX,
   });
 }
+
+/**
+ * Light-mode variant of a color. AD's default theme returns a 10-step
+ * light ramp; step 6 is the seed-equivalent. Used when deriving a light
+ * value from a dark one (the reverse of generateDarkVariant).
+ */
+export function generateLightVariant(darkHex: string): string {
+  const ramp = generate(darkHex);
+  return ramp[PRIMARY_INDEX] ?? darkHex;
+}
+
+/**
+ * Derive a color's value for `target` mode from a source hex (the value in
+ * the other mode). This is the "starting point" for the non-default mode,
+ * which the user then tweaks. Light->dark adds the surface-tuned punch
+ * dark mode needs; dark->light recovers a light-surface value.
+ */
+export function deriveVariant(
+  sourceHex: string,
+  target: "light" | "dark",
+): string {
+  return target === "dark"
+    ? generateDarkVariant(sourceHex)
+    : generateLightVariant(sourceHex);
+}
