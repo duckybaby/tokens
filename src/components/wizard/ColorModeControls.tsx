@@ -37,7 +37,7 @@ export function ColorModeControls() {
       </div>
 
       {bothOn && (
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex animate-fade-slide-in items-center gap-2 text-sm">
           <span className="text-muted-foreground">Default</span>
           <div className="relative">
             <select

@@ -18,7 +18,14 @@ For the full spec, read `README.md`.
 
 ## Current status
 
-**Phase: 2 in progress. Framework step (1) complete and polished. Colors step (2) input side complete — Brand, status, secondary, and tertiary all shipped. The right-panel ColorsPreview is still a stand-in. Steps 3-6 are placeholders.**
+**Phase: 2 in progress. Framework step (1) complete and polished. Colors step (2): brand, status, secondary, tertiary, and neutral all shipped, plus per-mode light/dark colors (with auto-derivation + manual override), a rebuilt preview (All shades / Readability), localStorage persistence, and a working Figma export (primitive layer). Steps 3-6 are placeholders.**
+
+Recent (2026-05-31, uncommitted note → now committed as 2e4f1b8 + transitions follow-up):
+- **Per-mode colors**: every color is `{ light, dark }`. Non-default mode auto-derives via `@ant-design/colors` and stays in sync until the user hits "Edit manually". Mode controls (checkboxes + default dropdown) live at the top of the left panel; Light/Dark tabs switch the edited mode and drive the preview. Auto mode shows under an overlay. State in `colorModes { light, dark, default, auto }`.
+- **Neutral**: shared light/dark endpoints (lightness-only pickers), ramp interpolated between; roles flip per mode.
+- **Preview rebuild**: `ColorsPreview` has All shades (per-framework ramps for every color, anchor/bg/text dots, swatch tooltips with palette name + hex + copy) and Readability. Fixed-height rows, scrolls.
+- **Figma export**: `lib/tokens/figma.ts` emits per-mode DTCG JSON using Figma's structured color value (`colorSpace`/`components`/`alpha`/`hex` — a bare hex string is rejected), packed with a hand-rolled `lib/tokens/zip.ts` (no dependency). Confirmed importing into Figma. Primitive layer only; semantic alias layer is the fast-follow. Reference: the user's real export is two files `Light.tokens.json` / `Dark.tokens.json`, semantic tokens aliasing a `Palette` collection.
+- **Transitions**: new preview rows reveal-grow (siblings slide down); mode tabs height-animate in; default dropdown fade-slides in. See UX principle 11.
 
 Done:
 - Scaffold: Next.js 16, TypeScript, Tailwind v4, pnpm, folder structure
@@ -70,6 +77,7 @@ These were established during the Framework step iteration (2026-05-24). Every f
 8. **Reduce steps, not content.** 11 steps → 6. Combine related decisions. Framework first (sets vocabulary). "Finish" not "Review" (users can always go back).
 9. **Frosted glass + grainient = visual depth.** The right panel isn't a sidebar. It's a visual statement. The frosted card floats on the animated gradient. Premium feel without UI complexity.
 10. **Every screen gets iterated until vouched for.** No "ship and fix later" for UX. The foundation (typography, color, spacing, hover states) is established once and reused on every page.
+11. **Nothing pops or jumps. Everything eases.** Any element that appears, disappears, or shifts position must transition, never snap. New rows grow in and slide the rows below them down (grid-rows `0fr`→`1fr` reveal). Controls that appear (tabs, dropdowns) animate their height or fade-slide in, never jolt the content below. When a list item is removed, it collapses first, then the gap closes. The shared primitives live in `globals.css`: `reveal-down` / `reveal-up` (height), `fade-slide-in` (inline appear), plus `transition-[grid-template-rows]` for stateful open/close. Apply this everywhere by default, not just where asked.
 
 ---
 

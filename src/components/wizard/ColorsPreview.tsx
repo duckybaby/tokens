@@ -227,46 +227,51 @@ function AllShadesView({
 function RampRow({ color, steps }: { color: PreviewColor; steps: RampStep[] }) {
   const anchor = steps.find((s) => s.role === "anchor");
   return (
-    <div className="flex min-h-0 max-h-7 flex-1 items-stretch gap-2.5">
-      <div className="flex w-16 shrink-0 flex-col justify-center overflow-hidden">
-        <span className="truncate text-[10px] leading-tight" style={VALUE_STYLE}>
-          {color.name}
-        </span>
-        <span
-          className="font-mono text-[9px] uppercase leading-tight"
-          style={SUBTLE_STYLE}
-        >
-          {(anchor?.hex ?? color.hex).replace("#", "")}
-        </span>
-      </div>
-      <div className="flex min-h-0 flex-1 overflow-hidden rounded">
-        {steps.map((step) => {
-          const name = `${color.token}.${step.label}`;
-          const modifier = roleModifier(step.role, color.name);
-          const lines = [name, step.hex.toUpperCase()];
-          if (modifier) lines.push(modifier);
-          return (
-            <SwatchTooltip
-              key={step.label}
-              className="relative flex-1 cursor-pointer"
-              style={{ backgroundColor: step.hex }}
-              lines={lines}
-              hint="Click to copy hex value"
-              onClick={() => copyHex(step.hex)}
-            >
-              {step.role && (
-                <span
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                  style={{
-                    width: step.role === "anchor" ? 6 : 4,
-                    height: step.role === "anchor" ? 6 : 4,
-                    backgroundColor: dotColor(step.hex),
-                  }}
-                />
-              )}
-            </SwatchTooltip>
-          );
-        })}
+    // grid-rows 0fr->1fr reveal: a newly added color grows its row in, which
+    // slides the rows below it down instead of letting them jump. The CSS
+    // animation runs only on mount, so existing rows stay put.
+    <div className="grid min-h-0 max-h-7 flex-1 grid-rows-[1fr] animate-reveal-down">
+      <div className="flex min-h-0 items-stretch gap-2.5 overflow-hidden">
+        <div className="flex w-16 shrink-0 flex-col justify-center overflow-hidden">
+          <span className="truncate text-[10px] leading-tight" style={VALUE_STYLE}>
+            {color.name}
+          </span>
+          <span
+            className="font-mono text-[9px] uppercase leading-tight"
+            style={SUBTLE_STYLE}
+          >
+            {(anchor?.hex ?? color.hex).replace("#", "")}
+          </span>
+        </div>
+        <div className="flex min-h-0 flex-1 overflow-hidden rounded">
+          {steps.map((step) => {
+            const name = `${color.token}.${step.label}`;
+            const modifier = roleModifier(step.role, color.name);
+            const lines = [name, step.hex.toUpperCase()];
+            if (modifier) lines.push(modifier);
+            return (
+              <SwatchTooltip
+                key={step.label}
+                className="relative flex-1 cursor-pointer"
+                style={{ backgroundColor: step.hex }}
+                lines={lines}
+                hint="Click to copy hex value"
+                onClick={() => copyHex(step.hex)}
+              >
+                {step.role && (
+                  <span
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={{
+                      width: step.role === "anchor" ? 6 : 4,
+                      height: step.role === "anchor" ? 6 : 4,
+                      backgroundColor: dotColor(step.hex),
+                    }}
+                  />
+                )}
+              </SwatchTooltip>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

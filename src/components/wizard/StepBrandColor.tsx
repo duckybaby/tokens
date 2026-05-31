@@ -48,7 +48,19 @@ export function StepBrandColor() {
   return (
     <div className="space-y-6">
       <ColorModeControls />
-      {bothOn && <ModeTabs />}
+      {/* Tabs stay mounted and animate their height open/closed via the
+          grid-rows trick, so enabling the second mode slides the content
+          below down instead of jumping it. */}
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-300 ease-out",
+          bothOn ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="overflow-hidden">
+          <ModeTabs />
+        </div>
+      </div>
       <div className="relative">
         <ColorAccordions disabled={isAutoTab} />
         {isAutoTab && <AutoOverlay defaultMode={modes.default} mode={mode} />}

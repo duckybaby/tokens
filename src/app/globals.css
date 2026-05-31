@@ -47,6 +47,7 @@
   --animate-accordion-up: accordion-up 200ms ease-out;
   --animate-reveal-down: reveal-down 260ms ease-out;
   --animate-reveal-up: reveal-up 220ms ease-in forwards;
+  --animate-fade-slide-in: fade-slide-in 260ms ease-out;
 }
 
 @keyframes accordion-down {
@@ -74,6 +75,14 @@
 @keyframes reveal-up {
   from { grid-template-rows: 1fr; opacity: 1; }
   to { grid-template-rows: 0fr; opacity: 0; }
+}
+
+/* Inline element easing in: a control that appears beside others (e.g. the
+   default-mode dropdown) fades and slides in from the left rather than
+   popping into place. */
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 :root {
