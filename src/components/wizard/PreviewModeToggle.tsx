@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 const OPTIONS: { value: ColorsView; label: string }[] = [
   { value: "all", label: "Shades" },
   { value: "readability", label: "Contrast" },
-  { value: "type", label: "Type" },
 ];
 
 export function PreviewModeToggle() {

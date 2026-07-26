@@ -2,8 +2,8 @@ import { create, type StateCreator } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { ColorValue } from "@/types";
 import type { ColorMode, ModeColor, WizardConfig } from "@/types/wizard";
-import type { PairingId } from "@/lib/type/fonts";
 import type { LayoutConfig } from "@/lib/layout/scale";
+import type { TypeConfig } from "@/types/wizard";
 import { colorFromHex } from "@/lib/color/value";
 import { randomAccentHex } from "@/lib/color/oklch";
 import { deriveVariant } from "@/lib/color/darkMode";
@@ -88,9 +88,8 @@ type WizardStore = {
   removeTertiaryColor: (id: string) => void;
   setNeutralLight: (color: ColorValue) => void;
   setNeutralDark: (color: ColorValue) => void;
-  setTypePairing: (pairing: PairingId) => void;
+  setType: (patch: Partial<TypeConfig>) => void;
   setTypeBaseSize: (px: number) => void;
-  setTypeRatio: (ratio: number) => void;
   setLayout: (patch: Partial<LayoutConfig>) => void;
 };
 
@@ -118,7 +117,13 @@ const initialConfig: WizardConfig = {
   },
   // 16px base, major third. A 1.25 ratio is wide enough to give headings
   // real presence without the 4xl step running off a phone screen.
-  type: { pairing: "neutral", baseSize: 16, ratio: 1.25 },
+  type: {
+    headingFont: "Inter",
+    bodyFont: "Inter",
+    monoFont: "JetBrains Mono",
+    baseSize: 16,
+    ratio: 1.25,
+  },
   layout: {
     baseUnit: 4,
     density: "default",
@@ -274,8 +279,8 @@ const initWizard: StateCreator<
     set((s) => ({
       config: { ...s.config, neutral: { ...s.config.neutral, dark: color } },
     })),
-  setTypePairing: (pairing) =>
-    set((s) => ({ config: { ...s.config, type: { ...s.config.type, pairing } } })),
+  setType: (patch) =>
+    set((s) => ({ config: { ...s.config, type: { ...s.config.type, ...patch } } })),
   setTypeBaseSize: (px) =>
     set((s) => ({
       config: {
@@ -285,8 +290,6 @@ const initWizard: StateCreator<
         type: { ...s.config.type, baseSize: Math.min(20, Math.max(12, px)) },
       },
     })),
-  setTypeRatio: (ratio) =>
-    set((s) => ({ config: { ...s.config, type: { ...s.config.type, ratio } } })),
   // One patch action rather than five setters: the layout fields are always
   // edited from the same section, and language presets set several at once.
   setLayout: (patch) =>

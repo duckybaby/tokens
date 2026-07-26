@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import {
-  DM_Sans,
-  Instrument_Serif,
-  Inter,
-  JetBrains_Mono,
-  Space_Grotesk,
-} from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-// The app's own UI font. Separate from the fonts the generated system can
-// use, so changing a pairing never restyles the tool itself.
+// The app's own UI fonts, and only those. The generated system's families
+// are picked from the full Google catalogue at runtime (see
+// components/type/FontLoader), which next/font cannot do — it needs family
+// names at build time. Keeping the two separate means changing a pairing
+// never restyles the tool itself.
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
@@ -22,38 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-// Families available to the generated system. Each exposes a CSS variable
-// that lib/type/fonts.ts points the heading/body/mono slots at. next/font
-// self-hosts and subsets these, so adding a pairing costs one request, not
-// a Google Fonts round trip.
-const interSystem = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  display: "swap",
-});
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
-const jetbrainsMonoSystem = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const fontVars = [
-  inter.variable,
-  jetbrainsMono.variable,
-  interSystem.variable,
-  instrumentSerif.variable,
-  spaceGrotesk.variable,
-  dmSans.variable,
-  jetbrainsMonoSystem.variable,
-].join(" ");
+const fontVars = `${inter.variable} ${jetbrainsMono.variable}`;
 
 export const metadata: Metadata = {
   title: "tokens.shankar.design",
@@ -86,6 +52,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">

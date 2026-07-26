@@ -7,7 +7,6 @@
 
 import type { ColorValue } from "./index";
 import type { StatusKey } from "@/lib/color/status";
-import type { PairingId } from "@/lib/type/fonts";
 import type { LayoutConfig } from "@/lib/layout/scale";
 
 // Light or dark. Each color carries a value per mode, because a hex that
@@ -75,7 +74,11 @@ export type NeutralConfig = { light: ColorValue; dark: ColorValue };
 // tracking) is derived in lib/type/scale.ts rather than stored, so the
 // scale can never drift out of sync with the base size and ratio.
 export type TypeConfig = {
-  pairing: PairingId;
+  // Google family names. Any of the ~1,600 latin families is valid; the
+  // presets in lib/type/fonts.ts just seed these three.
+  headingFont: string;
+  bodyFont: string;
+  monoFont: string;
   /** Body size in px. Every other step is a power of `ratio` from here. */
   baseSize: number;
   ratio: number;

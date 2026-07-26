@@ -11,9 +11,16 @@ import type { ColorMode } from "@/types/wizard";
 
 // The "Dark mode" tab is gone: dark is now a mode toggle (sun/moon), not a
 // separate view. Every colour tab re-renders for whichever mode is active.
-export type ColorsView = "all" | "readability" | "type";
+export type ColorsView = "all" | "readability";
+
+// Which section the reader is currently in. Set by the shell's scroll-spy,
+// and it decides what the sticky preview shows — the preview follows the
+// page rather than needing its own navigation.
+export type SectionId = "colors" | "type" | "layout";
 
 type PreviewViewStore = {
+  activeSection: SectionId;
+  setActiveSection: (id: SectionId) => void;
   colorsView: ColorsView;
   setColorsView: (view: ColorsView) => void;
   // Preferred mode to edit/preview when both modes are enabled. The
@@ -24,6 +31,8 @@ type PreviewViewStore = {
 };
 
 export const usePreviewView = create<PreviewViewStore>((set) => ({
+  activeSection: "colors",
+  setActiveSection: (id) => set({ activeSection: id }),
   colorsView: "all",
   setColorsView: (view) => set({ colorsView: view }),
   activeMode: "light",

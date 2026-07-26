@@ -5,7 +5,7 @@
 // type rather than as a table of numbers.
 
 import { useWizard } from "@/lib/wizard/store";
-import { fontStack, pairingById } from "@/lib/type/fonts";
+import { fontStack } from "@/lib/type/fonts";
 import { generateTypeScale, resolveTypeRoles } from "@/lib/type/scale";
 
 const VALUE_STYLE = { color: "rgba(255,255,255,0.92)" };
@@ -31,14 +31,17 @@ const SPECIMEN: Record<string, string> = {
 
 export function TypePreview() {
   const type = useWizard((s) => s.config.type);
-  const pairing = pairingById(type.pairing);
   const roles = resolveTypeRoles(generateTypeScale(type.baseSize, type.ratio));
 
   const stacks = {
-    heading: fontStack(pairing.heading),
-    body: fontStack(pairing.body),
-    mono: fontStack(pairing.mono),
+    heading: fontStack(type.headingFont),
+    body: fontStack(type.bodyFont),
+    mono: fontStack(type.monoFont, "mono"),
   };
+  const pairingLabel =
+    type.headingFont === type.bodyFont
+      ? type.headingFont
+      : `${type.headingFont} / ${type.bodyFont}`;
 
   return (
     <div className="scroll-thin flex h-full flex-col gap-y-4 overflow-y-auto pr-1">
@@ -46,7 +49,7 @@ export function TypePreview() {
         className="text-[10px] font-medium uppercase tracking-widest"
         style={LABEL_STYLE}
       >
-        {pairing.label}
+        {pairingLabel}
       </p>
 
       {roles.map((role) => (

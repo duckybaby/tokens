@@ -11,29 +11,61 @@
 import { useWizard } from "@/lib/wizard/store";
 import { PAIRINGS, fontStack } from "@/lib/type/fonts";
 import { RATIOS, generateTypeScale } from "@/lib/type/scale";
+import { FontPicker } from "@/components/type/FontPicker";
 import { cn } from "@/lib/utils";
 
 export function StepType() {
   const type = useWizard((s) => s.config.type);
-  const setTypePairing = useWizard((s) => s.setTypePairing);
+  const setType = useWizard((s) => s.setType);
   const setTypeBaseSize = useWizard((s) => s.setTypeBaseSize);
-  const setTypeRatio = useWizard((s) => s.setTypeRatio);
 
   const steps = generateTypeScale(type.baseSize, type.ratio);
+  const activePreset = PAIRINGS.find(
+    (p) => p.heading === type.headingFont && p.body === type.bodyFont,
+  );
 
   return (
     <div className="space-y-8">
-      {/* Pairing */}
+      {/* Families */}
       <div className="space-y-3">
-        <SectionLabel>Pairing</SectionLabel>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FontPicker
+            label="Title font"
+            value={type.headingFont}
+            onChange={(headingFont) => setType({ headingFont })}
+          />
+          <FontPicker
+            label="Body font"
+            value={type.bodyFont}
+            onChange={(bodyFont) => setType({ bodyFont })}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FontPicker
+            label="Mono font"
+            value={type.monoFont}
+            onChange={(monoFont) => setType({ monoFont })}
+          />
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Any Google family. Search is popularity-ordered, so the ones you
+          have heard of come first.
+        </p>
+      </div>
+
+      {/* Presets */}
+      <div className="space-y-3">
+        <SectionLabel>Or start from a pairing</SectionLabel>
         <div className="space-y-1">
           {PAIRINGS.map((p) => {
-            const active = type.pairing === p.id;
+            const active = activePreset?.id === p.id;
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setTypePairing(p.id)}
+                onClick={() =>
+                  setType({ headingFont: p.heading, bodyFont: p.body, monoFont: p.mono })
+                }
                 className={cn(
                   "block w-full border-l-[3px] py-2.5 pl-4 pr-3 text-left transition-all duration-300",
                   active
@@ -89,7 +121,7 @@ export function StepType() {
           </div>
           <select
             value={type.ratio}
-            onChange={(e) => setTypeRatio(Number(e.target.value))}
+            onChange={(e) => setType({ ratio: Number(e.target.value) })}
             className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm outline-none focus:border-primary"
             aria-label="Type scale ratio"
           >
