@@ -7,6 +7,7 @@
 
 import type { ColorValue } from "./index";
 import type { StatusKey } from "@/lib/color/status";
+import type { PairingId } from "@/lib/type/fonts";
 
 // Light or dark. Each color carries a value per mode, because a hex that
 // hits 4.5:1 on white rarely hits it on a dark surface (and vice versa) —
@@ -58,6 +59,7 @@ export type WizardConfig = {
   // them. Shared across modes (it is itself the light-dark axis), so it is
   // not per-mode like the colors above.
   neutral: NeutralConfig;
+  type: TypeConfig;
 };
 
 // One optional accent color: a stable id plus a value per mode.
@@ -66,6 +68,16 @@ export type AccentColor = { id: string } & ModeColor;
 // The neutral ramp's two endpoints. `light` is the lightest step, `dark`
 // the darkest; the ramp is built by interpolating between them.
 export type NeutralConfig = { light: ColorValue; dark: ColorValue };
+
+// Type settings. Everything else about the scale (per-step size, leading,
+// tracking) is derived in lib/type/scale.ts rather than stored, so the
+// scale can never drift out of sync with the base size and ratio.
+export type TypeConfig = {
+  pairing: PairingId;
+  /** Body size in px. Every other step is a power of `ratio` from here. */
+  baseSize: number;
+  ratio: number;
+};
 
 // Sections of the single scrolling page, in order. Not a stepper: these are
 // anchors for scroll position and the sticky preview's context.

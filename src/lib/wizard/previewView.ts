@@ -10,8 +10,8 @@ import { create } from "zustand";
 import type { ColorMode } from "@/types/wizard";
 
 // The "Dark mode" tab is gone: dark is now a mode toggle (sun/moon), not a
-// separate view. Both tabs re-render for whichever mode is active.
-export type ColorsView = "all" | "readability";
+// separate view. Every colour tab re-renders for whichever mode is active.
+export type ColorsView = "all" | "readability" | "type";
 
 type PreviewViewStore = {
   colorsView: ColorsView;

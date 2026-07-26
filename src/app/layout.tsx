@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import {
+  DM_Sans,
+  Instrument_Serif,
+  Inter,
+  JetBrains_Mono,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 
+// The app's own UI font. Separate from the fonts the generated system can
+// use, so changing a pairing never restyles the tool itself.
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
@@ -14,10 +22,43 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+// Families available to the generated system. Each exposes a CSS variable
+// that lib/type/fonts.ts points the heading/body/mono slots at. next/font
+// self-hosts and subsets these, so adding a pairing costs one request, not
+// a Google Fonts round trip.
+const interSystem = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  display: "swap",
+});
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
+const jetbrainsMonoSystem = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const fontVars = [
+  inter.variable,
+  jetbrainsMono.variable,
+  interSystem.variable,
+  instrumentSerif.variable,
+  spaceGrotesk.variable,
+  dmSans.variable,
+  jetbrainsMonoSystem.variable,
+].join(" ");
+
 export const metadata: Metadata = {
   title: "tokens.shankar.design",
   description:
-    "A guided design token generator. Pick a brand color, get a complete accessible token set in OKLCH.",
+    "Colour, type and layout tokens with a value per mode. Export to Figma variables and CSS.",
 };
 
 const themeInitScript = `
@@ -41,7 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${fontVars} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

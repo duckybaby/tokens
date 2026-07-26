@@ -9,8 +9,9 @@ import { usePreviewView, type ColorsView } from "@/lib/wizard/previewView";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { value: ColorsView; label: string }[] = [
-  { value: "all", label: "All shades" },
-  { value: "readability", label: "Readability" },
+  { value: "all", label: "Shades" },
+  { value: "readability", label: "Contrast" },
+  { value: "type", label: "Type" },
 ];
 
 export function PreviewModeToggle() {

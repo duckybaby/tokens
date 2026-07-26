@@ -13,12 +13,16 @@
 
 import { useEffect } from "react";
 import { useWizard } from "@/lib/wizard/store";
+import { usePreviewView } from "@/lib/wizard/previewView";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
+import { StepType } from "@/components/wizard/StepType";
 import { ColorsPreview } from "@/components/wizard/ColorsPreview";
+import { TypePreview } from "@/components/wizard/TypePreview";
 import { PreviewModeToggle } from "@/components/wizard/PreviewModeToggle";
 import { Grainient } from "@/components/shared/Grainient";
 
 export function WizardShell() {
+  const colorsView = usePreviewView((s) => s.colorsView);
   // Load saved selections from localStorage after mount. The store uses
   // skipHydration, so this is the one place that rehydrates, keeping the
   // server and first client render on defaults (no hydration mismatch).
@@ -44,6 +48,18 @@ export function WizardShell() {
             </header>
 
             <StepBrandColor />
+
+            <section className="mt-16">
+              <header className="mb-6 max-w-2xl">
+                <h2 className="text-3xl font-semibold tracking-tight">Type</h2>
+                <p className="mt-1 text-base leading-relaxed text-muted-foreground">
+                  Pick a pairing and a ratio. Leading and tracking are
+                  computed per step, because they are properties of size, not
+                  constants of the family.
+                </p>
+              </header>
+              <StepType />
+            </section>
           </div>
         </div>
 
@@ -77,7 +93,7 @@ export function WizardShell() {
             </div>
             <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
             <div className="min-h-0 flex-1 overflow-hidden px-5 pt-4 pb-5">
-              <ColorsPreview />
+              {colorsView === "type" ? <TypePreview /> : <ColorsPreview />}
             </div>
           </div>
         </div>

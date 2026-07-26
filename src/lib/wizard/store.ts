@@ -2,6 +2,7 @@ import { create, type StateCreator } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { ColorValue } from "@/types";
 import type { ColorMode, ModeColor, WizardConfig } from "@/types/wizard";
+import type { PairingId } from "@/lib/type/fonts";
 import { colorFromHex } from "@/lib/color/value";
 import { randomAccentHex } from "@/lib/color/oklch";
 import { deriveVariant } from "@/lib/color/darkMode";
@@ -86,6 +87,9 @@ type WizardStore = {
   removeTertiaryColor: (id: string) => void;
   setNeutralLight: (color: ColorValue) => void;
   setNeutralDark: (color: ColorValue) => void;
+  setTypePairing: (pairing: PairingId) => void;
+  setTypeBaseSize: (px: number) => void;
+  setTypeRatio: (ratio: number) => void;
 };
 
 function initialStatusColors(): Record<StatusKey, ModeColor> {
@@ -110,6 +114,9 @@ const initialConfig: WizardConfig = {
     light: colorFromHex("#fafafa"),
     dark: colorFromHex("#0a0a0a"),
   },
+  // 16px base, major third. A 1.25 ratio is wide enough to give headings
+  // real presence without the 4xl step running off a phone screen.
+  type: { pairing: "neutral", baseSize: 16, ratio: 1.25 },
 };
 
 const initWizard: StateCreator<
@@ -258,6 +265,19 @@ const initWizard: StateCreator<
     set((s) => ({
       config: { ...s.config, neutral: { ...s.config.neutral, dark: color } },
     })),
+  setTypePairing: (pairing) =>
+    set((s) => ({ config: { ...s.config, type: { ...s.config.type, pairing } } })),
+  setTypeBaseSize: (px) =>
+    set((s) => ({
+      config: {
+        ...s.config,
+        // Clamped: below 12 the derived xs step stops being legible, above
+        // 20 the top of the scale gets absurd.
+        type: { ...s.config.type, baseSize: Math.min(20, Math.max(12, px)) },
+      },
+    })),
+  setTypeRatio: (ratio) =>
+    set((s) => ({ config: { ...s.config, type: { ...s.config.type, ratio } } })),
 });
 
 // Persisted to localStorage so a refresh keeps the user's selections.
