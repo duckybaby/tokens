@@ -87,10 +87,9 @@ export function CompositionFrame() {
                 area is transparent, so stacking the frame on top lets its
                 black surround crop the composition — which also means a
                 sub-pixel rounding error at the edges is hidden rather than
-                showing as a sliver of overhang. pointer-events-none keeps
-                the composition scrollable through it. */}
+                showing as a sliver of overhang. */}
             <div
-              className="absolute overflow-hidden bg-white"
+              className="absolute select-none overflow-hidden bg-white"
               style={{
                 top: SCREEN.top,
                 left: SCREEN.left,
@@ -98,11 +97,23 @@ export function CompositionFrame() {
                 bottom: SCREEN.bottom,
               }}
             >
-              <div className="scroll-thin h-full overflow-y-auto">
-                <Stage>
-                  <Body sys={sys} />
-                </Stage>
-              </div>
+              <Stage>
+                <Body sys={sys} />
+              </Stage>
+
+              {/* Copy guard. Sits over the composition and swallows
+                  selection, drag and right-click, so the screen behaves
+                  like an image of a product rather than a page you can
+                  lift markup off.
+                  ponytail: deterrent, not protection — devtools defeats it
+                  and always will. Render server-side to a raster if it ever
+                  needs to be more than a speed bump. */}
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+              />
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
