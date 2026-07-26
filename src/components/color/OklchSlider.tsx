@@ -44,13 +44,16 @@ export function OklchSlider({
       aria-label={ariaLabel}
       className="relative flex h-5 w-full touch-none select-none items-center"
     >
+      {/* No Range child. The whole track is the gradient, so a fill would be
+          invisible anyway — and it was the one element causing a hydration
+          mismatch: Radix writes its width as a percentage of the value, and
+          the server and client serialised that float to different precision
+          (27.8293% against 27.829297631810704%). Deleting it removes the
+          mismatch rather than papering over it. */}
       <SliderPrimitive.Track
         className="relative h-2.5 w-full grow overflow-hidden rounded-full shadow-sm"
         style={{ background: gradient }}
-      >
-        {/* No visible Range fill — the whole track is the gradient. */}
-        <SliderPrimitive.Range className="absolute h-full bg-transparent" />
-      </SliderPrimitive.Track>
+      />
       <SliderPrimitive.Thumb className="group/thumb flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-transparent shadow-[0_0_0_1.5px_rgba(0,0,0,0.4)] transition-transform duration-150 ease-out hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 active:scale-125">
         <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_1px_rgba(0,0,0,0.55)] transition-transform duration-200 ease-out group-active/thumb:scale-[1.6]" />
       </SliderPrimitive.Thumb>
