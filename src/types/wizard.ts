@@ -1,10 +1,12 @@
-// Wizard state shape. Extended as we build each step.
-// Starts minimal; we add fields when their step lands.
+// Token config shape. Extended as each section lands.
+//
+// There is no framework/naming choice: one canonical 50-950 scale, exported
+// as DTCG (for Figma) and CSS custom properties (for code). Dropped
+// 2026-07-26 — a naming-convention question up front bought nothing and
+// forced four ramp shapes through every code path.
 
 import type { ColorValue } from "./index";
 import type { StatusKey } from "@/lib/color/status";
-
-export type FrameworkId = "material" | "radix" | "tailwind" | "dtcg";
 
 // Light or dark. Each color carries a value per mode, because a hex that
 // hits 4.5:1 on white rarely hits it on a dark surface (and vice versa) —
@@ -31,7 +33,6 @@ export type ColorModes = {
 };
 
 export type WizardConfig = {
-  framework: FrameworkId;
   // Which modes are enabled and which is the base/export root.
   colorModes: ColorModes;
   brandColor: ModeColor;
@@ -66,13 +67,14 @@ export type AccentColor = { id: string } & ModeColor;
 // the darkest; the ramp is built by interpolating between them.
 export type NeutralConfig = { light: ColorValue; dark: ColorValue };
 
-export const WIZARD_STEPS = [
-  { id: "framework", title: "Framework", description: "Choose how your tokens are named" },
-  { id: "colors", title: "Colors", description: "Brand, status, and accent colors" },
-  { id: "typography", title: "Typography", description: "Font family, sizes, spacing, and heights" },
-  { id: "layout", title: "Layout", description: "Spacing, radius, elevation, and motion" },
-  { id: "interactions", title: "Interactions", description: "Hover, pressed, focus, and disabled states" },
-  { id: "finish", title: "Finish", description: "Export and share your tokens" },
+// Sections of the single scrolling page, in order. Not a stepper: these are
+// anchors for scroll position and the sticky preview's context.
+export const SECTIONS = [
+  { id: "colors", title: "Colour", description: "Brand, status, neutral, and accents" },
+  { id: "typography", title: "Type", description: "Families, scale, weights, and rhythm" },
+  { id: "layout", title: "Layout", description: "Spacing, radius, elevation, and borders" },
+  { id: "preview", title: "Your system", description: "Four design languages, three real screens" },
+  { id: "export", title: "Export", description: "Figma variables and CSS custom properties" },
 ] as const;
 
-export type WizardStepId = (typeof WIZARD_STEPS)[number]["id"];
+export type SectionId = (typeof SECTIONS)[number]["id"];

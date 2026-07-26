@@ -1,13 +1,7 @@
 import { create, type StateCreator } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { ColorValue } from "@/types";
-import type {
-  ColorMode,
-  FrameworkId,
-  ModeColor,
-  WizardConfig,
-} from "@/types/wizard";
-import { WIZARD_STEPS } from "@/types/wizard";
+import type { ColorMode, ModeColor, WizardConfig } from "@/types/wizard";
 import { colorFromHex } from "@/lib/color/value";
 import { randomAccentHex } from "@/lib/color/oklch";
 import { deriveVariant } from "@/lib/color/darkMode";
@@ -75,12 +69,7 @@ function deriveModeColors(config: WizardConfig, mode: ColorMode): WizardConfig {
 }
 
 type WizardStore = {
-  stepIndex: number;
   config: WizardConfig;
-  setStep: (i: number) => void;
-  next: () => void;
-  back: () => void;
-  setFramework: (fw: FrameworkId) => void;
   setColorModeEnabled: (mode: ColorMode, enabled: boolean) => void;
   setDefaultMode: (mode: ColorMode) => void;
   // Toggle whether the non-default mode is auto-generated (true) or taken
@@ -108,7 +97,6 @@ function initialStatusColors(): Record<StatusKey, ModeColor> {
 }
 
 const initialConfig: WizardConfig = {
-  framework: "dtcg",
   // Light only out of the box; the user opts into dark via the checkboxes.
   colorModes: { light: true, dark: false, default: "light", auto: null },
   brandColor: modeColorFrom("#3b82f6"),
@@ -129,20 +117,7 @@ const initWizard: StateCreator<
   [["zustand/persist", unknown]],
   []
 > = (set) => ({
-  stepIndex: 0,
   config: initialConfig,
-  setStep: (i) =>
-    set(() => ({
-      stepIndex: Math.max(0, Math.min(i, WIZARD_STEPS.length - 1)),
-    })),
-  next: () =>
-    set((s) => ({
-      stepIndex: Math.min(s.stepIndex + 1, WIZARD_STEPS.length - 1),
-    })),
-  back: () =>
-    set((s) => ({ stepIndex: Math.max(s.stepIndex - 1, 0) })),
-  setFramework: (fw) =>
-    set((s) => ({ config: { ...s.config, framework: fw } })),
   setColorModeEnabled: (mode, enabled) =>
     set((s) => {
       const cm = { ...s.config.colorModes, [mode]: enabled };
@@ -294,29 +269,19 @@ const initWizard: StateCreator<
 export const useWizard = create<WizardStore>()(
   persist(initWizard, {
     name: "dkt-wizard",
-    // v3: colorModes gained an `auto` field (was v2's per-mode colors).
-    version: 3,
+    // v4: dropped the framework field and the stepper's stepIndex.
+    version: 4,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
-    partialize: (s) => ({ stepIndex: s.stepIndex, config: s.config }),
-    // Older saves predate the per-mode color model and the colorModes.auto
-    // field. Reshaping them reliably isn't worth it for local dev state, so
-    // drop the old colors and keep only the step; fresh defaults take over.
-    migrate: (persisted, version) => {
-      if (version < 3) {
-        const old = (persisted ?? {}) as { stepIndex?: number };
-        return { stepIndex: old.stepIndex ?? 0 };
-      }
-      return persisted;
-    },
+    partialize: (s) => ({ config: s.config }),
+    // Older saves predate the per-mode color model, colorModes.auto, and the
+    // framework removal. Reshaping them isn't worth it for local state, so
+    // drop them and let fresh defaults take over.
+    migrate: (persisted, version) => (version < 4 ? {} : persisted),
     merge: (persisted, current) => {
-      const saved = (persisted ?? {}) as {
-        stepIndex?: number;
-        config?: Partial<WizardConfig>;
-      };
+      const saved = (persisted ?? {}) as { config?: Partial<WizardConfig> };
       return {
         ...current,
-        stepIndex: saved.stepIndex ?? current.stepIndex,
         config: { ...current.config, ...(saved.config ?? {}) },
       };
     },

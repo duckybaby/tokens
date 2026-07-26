@@ -61,25 +61,24 @@ function rampToGroup(steps: RampStep[]): FigmaGroup {
 // uses the shared endpoints (its hexes are the same across modes; only the
 // role mapping flips, which Figma variables do not carry).
 function buildModeDoc(config: WizardConfig, mode: ColorMode): FigmaDoc {
-  const fw = config.framework;
   const doc: FigmaDoc = {};
 
-  doc.primary = rampToGroup(generateScale(config.brandColor[mode].hex, fw));
+  doc.primary = rampToGroup(generateScale(config.brandColor[mode].hex));
 
   for (const key of STATUS_KEYS) {
-    doc[key] = rampToGroup(generateScale(config.statusColors[key][mode].hex, fw));
+    doc[key] = rampToGroup(generateScale(config.statusColors[key][mode].hex));
   }
 
   config.secondaryColors.forEach((accent, i) => {
-    doc[`secondary-${i + 1}`] = rampToGroup(generateScale(accent[mode].hex, fw));
+    doc[`secondary-${i + 1}`] = rampToGroup(generateScale(accent[mode].hex));
   });
 
   config.tertiaryColors.forEach((accent, i) => {
-    doc[`tertiary-${i + 1}`] = rampToGroup(generateScale(accent[mode].hex, fw));
+    doc[`tertiary-${i + 1}`] = rampToGroup(generateScale(accent[mode].hex));
   });
 
   doc.neutral = rampToGroup(
-    generateNeutralScale(config.neutral.light.hex, config.neutral.dark.hex, fw, mode),
+    generateNeutralScale(config.neutral.light.hex, config.neutral.dark.hex, mode),
   );
 
   return doc;

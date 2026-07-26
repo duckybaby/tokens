@@ -129,12 +129,19 @@ export function Grainient({
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new Renderer({
-      webgl: 2,
-      alpha: true,
-      antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
-    });
+    // ponytail: no WebGL (headless browser, blocklisted GPU, driver reset) →
+    // keep the CSS gradient fallback below and skip the animation.
+    let renderer;
+    try {
+      renderer = new Renderer({
+        webgl: 2,
+        alpha: true,
+        antialias: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+      });
+    } catch {
+      return;
+    }
 
     const gl = renderer.gl;
     const canvas = gl.canvas as HTMLCanvasElement;
@@ -237,6 +244,9 @@ export function Grainient({
     <div
       ref={containerRef}
       className={`absolute inset-0 w-full h-full overflow-hidden ${className}`.trim()}
+      style={{
+        background: `linear-gradient(135deg, ${color1}, ${color2} 55%, ${color3})`,
+      }}
     />
   );
 }

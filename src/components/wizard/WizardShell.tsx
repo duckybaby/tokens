@@ -1,41 +1,24 @@
 "use client";
 
+// App shell: one scrolling page on the left, a sticky preview on the right.
+//
+// Not a stepper. The old 6-step wizard (with a Framework step and Back/Next)
+// was removed 2026-07-26 — a naming-convention question up front bought
+// nothing, and four dead placeholder steps read as abandoned. Sections are
+// anchors on a single page instead, so the preview never leaves the screen
+// while you scroll through choices.
+//
+// Sections land one at a time: Colour is live; Type, Layout, the sample-UI
+// design languages, and Export are next.
+
 import { useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { WIZARD_STEPS } from "@/types/wizard";
 import { useWizard } from "@/lib/wizard/store";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
-import { StepFramework } from "@/components/wizard/StepFramework";
-import { FrameworkPreview } from "@/components/wizard/FrameworkPreview";
 import { ColorsPreview } from "@/components/wizard/ColorsPreview";
 import { PreviewModeToggle } from "@/components/wizard/PreviewModeToggle";
 import { Grainient } from "@/components/shared/Grainient";
 
-function StepPlaceholder({ title }: { title: string }) {
-  return (
-    <div className="rounded-lg border border-dashed p-12 text-center">
-      <p className="text-sm text-muted-foreground">
-        {title} coming soon.
-      </p>
-    </div>
-  );
-}
-
-function PreviewPlaceholder() {
-  return (
-    <div className="flex items-center justify-center py-12 text-sm text-muted-foreground">
-      Preview updates as you configure.
-    </div>
-  );
-}
-
 export function WizardShell() {
-  const stepIndex = useWizard((s) => s.stepIndex);
-  const next = useWizard((s) => s.next);
-  const back = useWizard((s) => s.back);
-
   // Load saved selections from localStorage after mount. The store uses
   // skipHydration, so this is the one place that rehydrates, keeping the
   // server and first client render on defaults (no hydration mismatch).
@@ -43,116 +26,62 @@ export function WizardShell() {
     void useWizard.persist.rehydrate();
   }, []);
 
-  const step = WIZARD_STEPS[stepIndex];
-  const isFirst = stepIndex === 0;
-  const isLast = stepIndex === WIZARD_STEPS.length - 1;
-
   return (
-    <div className="mx-auto w-full max-w-[3840px] flex flex-col h-dvh overflow-hidden">
-      <div className="flex flex-1 min-h-0">
-      {/* Left panel */}
-      <div className="flex w-full shrink-0 flex-col min-h-0 lg:w-[65%]">
-        <div className="flex flex-1 flex-col min-h-0 pt-8 pb-6">
-          <div className="flex items-center justify-between px-8">
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-3">
-                <h1 className="text-3xl font-semibold tracking-tight">
-                  {step.title}
-                </h1>
-                <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-                  {stepIndex + 1} / {WIZARD_STEPS.length}
-                </span>
-              </div>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                {step.description}
+    <div className="mx-auto flex h-dvh w-full max-w-[3840px] flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1">
+        {/* Left: the scrolling page of choices */}
+        <div className="flex min-h-0 w-full shrink-0 flex-col lg:w-[65%]">
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-8 pt-8 pb-24">
+            <header className="mb-8 max-w-2xl">
+              <h1 className="text-3xl font-semibold tracking-tight">
+                Colour
+              </h1>
+              <p className="mt-1 text-base leading-relaxed text-muted-foreground">
+                A colour that passes 4.5:1 on white does not pass on a dark
+                surface. So one value per colour is broken. Every colour here
+                carries a value per mode.
               </p>
-            </div>
-            <div className="flex items-center gap-3">
-              {!isFirst && (
-                <Button
-                  variant="ghost"
-                  onClick={back}
-                  aria-label="Previous step"
-                >
-                  <ChevronLeft />
-                  Back
-                </Button>
-              )}
-              <Button onClick={next} disabled={isLast}>
-                {isLast ? "Export" : "Next"}
-                {!isLast && <ChevronRight />}
-              </Button>
-            </div>
-          </div>
+            </header>
 
-          <div className="mt-6 px-8">
-            <Separator />
+            <StepBrandColor />
           </div>
+        </div>
 
-          <div className="mt-6 flex-1 overflow-y-auto px-8 pb-12 scroll-thin">
-            {renderStep(stepIndex)}
+        {/* Right: sticky preview on the animated grainient */}
+        <div className="relative hidden shrink-0 items-stretch justify-center overflow-hidden p-8 lg:flex lg:w-[35%]">
+          <Grainient
+            timeSpeed={1}
+            grainAmount={0.08}
+            contrast={1.3}
+            color1="#1A0A2E"
+            color2="#3B1560"
+            color3="#08030F"
+          />
+          <div
+            className="relative z-10 flex min-h-0 w-full max-w-sm flex-col overflow-hidden rounded-xl shadow-lg"
+            style={{
+              background: "rgba(255, 255, 255, 0.06)",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+              <p
+                className="text-[11px] font-medium uppercase tracking-widest"
+                style={{ color: "rgba(255,255,255,0.45)" }}
+              >
+                Preview
+              </p>
+              <PreviewModeToggle />
+            </div>
+            <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
+            <div className="min-h-0 flex-1 overflow-hidden px-5 pt-4 pb-5">
+              <ColorsPreview />
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Right panel — animated grainient background. The card stretches to
-          fill the panel height so the Colors preview can flex up to 16
-          ramps into the available space without scrolling. */}
-      <div className="hidden lg:flex lg:w-[35%] shrink-0 relative overflow-hidden items-stretch justify-center p-8">
-        <Grainient
-          timeSpeed={1}
-          grainAmount={0.08}
-          contrast={1.3}
-          color1="#1A0A2E"
-          color2="#3B1560"
-          color3="#08030F"
-        />
-        <div
-          className="relative z-10 w-full max-w-sm flex flex-col min-h-0 rounded-xl overflow-hidden shadow-lg"
-          style={{
-            background: "rgba(255, 255, 255, 0.06)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
-          }}
-        >
-          <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
-            <p className="text-[11px] font-medium uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.45)" }}>
-              Preview
-            </p>
-            {step.id === "colors" && <PreviewModeToggle />}
-          </div>
-          <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
-          <div className="min-h-0 flex-1 overflow-hidden px-5 pt-4 pb-5">
-            {renderPreview(stepIndex)}
-          </div>
-        </div>
-      </div>
-    </div>
     </div>
   );
-}
-
-function renderStep(stepIndex: number) {
-  const step = WIZARD_STEPS[stepIndex];
-  switch (step.id) {
-    case "framework":
-      return <StepFramework />;
-    case "colors":
-      return <StepBrandColor />;
-    default:
-      return <StepPlaceholder title={step.title} />;
-  }
-}
-
-function renderPreview(stepIndex: number) {
-  const step = WIZARD_STEPS[stepIndex];
-  switch (step.id) {
-    case "framework":
-      return <FrameworkPreview />;
-    case "colors":
-      return <ColorsPreview />;
-    default:
-      return <PreviewPlaceholder />;
-  }
 }

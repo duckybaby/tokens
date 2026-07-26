@@ -6,6 +6,25 @@ This is the living context doc. Update the **Current status** and **Decisions lo
 
 ---
 
+## Goal (decided 2026-07-26, read this first)
+
+This is a **credibility artifact**, not a growth play. Two aims:
+
+1. Demonstrate deep design-systems judgment — not just building a system, but building one that *works*. Colour is the anchor, type and layout support it.
+2. Give designers and devs a real starting point: pick colour + type + layout, see it rendered as actual product UI, export JSON for Figma and CSS for code.
+
+Audience: **heads of design, and founders/CEOs of 150-200 person companies.** They skim. They evaluate judgment, not craft minutiae.
+
+Time horizon: a **3-year artifact** ("I built this in 2026 — imagine now"). No launch date. Durability and provenance matter more than speed; the public commit history is part of the evidence.
+
+Adoption is explicitly **not** the goal. If nobody uses it, fine — it costs nothing to host. This replaces a traditional portfolio: executed ideas that solve real designer pain, not case studies of company work. Sibling precedent: `ui.shankar.design` ("The History of UI · a field guide to interface design").
+
+Consequences: no gallery, no fork, no auth, no monetisation, no growth loop. Do not optimise for users. Optimise for *legible expertise*. The thesis must be stated, not just implemented.
+
+**The thesis, in one line:** a colour that passes 4.5:1 on white does not pass on a dark surface, so one value per colour is structurally broken — every colour needs a value per mode.
+
+---
+
 ## Project summary
 
 A guided design token generator. The user picks a brand color, walks through a wizard, and gets a complete, accessible, production-ready token set out the other side. Pure frontend logic in OKLCH color space, with Firestore for sharing and Firebase App Hosting for deploy. No AI, no backend logic, no per-request cost.
@@ -47,7 +66,21 @@ Done:
 - Color components: `ColorSwatch`, `OklchPicker` (+ `OklchSlider`), `ColorPickerPopover`, `ContrastBadge`, `RampStrip` all functional. `ColorSwatch` shows hex only (click to copy).
 - Design system: Inter + JetBrains Mono at 125% scale, deep purple primary (#3B1560), hex-based tokens, soft borders at 40% opacity, pill buttons with 300ms glow+scale hover.
 
-Next up (Phase 2 continued):
+### Build order (set 2026-07-26 after the council session — dependency order, not preference)
+
+1. ~~Strip frameworks~~ **done 2026-07-26.** One canonical 50-950 scale. `StepFramework`, `FrameworkPreview`, `config.framework`, `FRAMEWORK_SCALES`, the stepper (`stepIndex`/`next`/`back`), and the SCSS/Tailwind/StyleDict/TokensStudio export stubs are all deleted. Store at v4.
+2. **Semantic alias layer** — bg / surface / text / border / accent → primitives, per mode. Hard blocker: you cannot build a dashboard off primitives. Also the credibility hole a head of design spots instantly.
+3. **Type tokens** — families, scale ratio, weights, line-height.
+4. **Layout tokens** — spacing, radius, elevation, border weight.
+5. **New shell** — scroll page + sticky preview (partially done in step 1; needs the real section anchors).
+6. **4 design languages** — each is a *preset of token choices* (radius / density / type pairing / elevation / border), NOT a hand-built UI. Same markup, different tokens. If a composition needs per-language markup, the thesis is broken — that constraint is the proof.
+7. **3 compositions** — homepage, dashboard, elements sheet. Token-driven only. Built in parallel.
+8. **Export** — DTCG per-mode zip (Figma, verified working) + CSS custom properties (code). Two formats only.
+9. **Thesis layer** — inline "why this way" next to each decision, plus a written piece. Mine the decisions log below; it is already 80% of the content and currently invisible.
+
+Deferred, possibly permanently: interaction states, motion. "Colour, type and layout done properly" signals senior; six shallow steps signals tutorial.
+
+Next up (older list, being superseded by the build order above):
 - Wire secondary + tertiary accents into the right-panel ColorsPreview (only brand + status are previewed right now).
 - Optional: persist the wizard config to localStorage so a refresh doesn't reset selections (durable Firestore save stays Phase 4).
 - Preview redo: the user wants to rebuild ColorsPreview from scratch. Treat the current preview blocks as a stand-in, not the final design.
@@ -177,6 +210,10 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **Status + accents are inline pickers, not popovers (2026-05-30)**: status changed from swatch+popover rows to 4 stacked inline pickers; secondary (0-3) and tertiary (0-8) are built on a shared `AccentSection` (list of inline pickers, each with a trash remove, plus a dashed "add" button that appends a random accent via `randomAccentHex()`). Each accent carries a stable id so add/remove can animate (`reveal-down` / `reveal-up` grid-rows keyframes) without sibling pickers re-running their enter animation. Why: the user wanted every control visible without clicking.
 - **Picker trimmed for density (2026-05-30)**: removed the per-channel number boxes, shortened the channel labels to H/C/L tags inline beside each track, thinned the tracks, and swapped the diamond handle for a circle-in-circle (outer ring grows on hover, inner dot on drag). Why: with up to ~16 pickers on the Colors step (1 brand + 4 status + 3 secondary + 8 tertiary), the full chrome was visually overwhelming. The hex field stays as the precise text input.
 - **Left-panel scroll fix + themed scrollbar (2026-05-30)**: added `min-h-0` to the left panel's flex chain so its content actually scrolls once it overflows (the flex default `min-height: auto` had been clipping it under `overflow-hidden`). Moved the horizontal padding onto the header/separator/scroll children so the scroll container spans full width and the scrollbar sits at the panel's right edge; styled it via a `.scroll-thin` utility in globals.css (thin, rounded, muted-foreground tint, no grey default on hover).
+
+- **Dropped the framework/naming choice entirely (2026-07-26)**: `FrameworkId`, the Framework step, `FrameworkPreview`, and `FRAMEWORK_SCALES` are gone. One canonical scale: 50-950, eleven steps, seed at 500, surface at 50, text at 900. Export is DTCG (Figma) + CSS custom properties (code); the SCSS / Tailwind / Style Dictionary / Tokens Studio stubs were deleted. Why: asking a naming-convention question before the user has picked a single colour was a weak opening for a page whose job is to impress in twenty seconds, it forced four ramp shapes through every code path, and the four "design languages" the product actually needs are *visual* presets, not naming conventions. Devs get CSS vars because they cannot consume DTCG.
+- **The 6-step wizard became one scrolling page (2026-07-26)**: stepper, Back/Next, and `stepIndex` removed. Sections are anchors on a single page with the preview sticky beside them, closer to Apple's product pages than a form wizard. Why: four dead placeholder steps read as abandoned, and the sticky preview is the argument — the preview must never leave the screen.
+- **A "design language" is a token preset, not a UI build (2026-07-26)**: the four languages reskin the same three compositions by overriding radius / density / type pairing / elevation / border weight. Never per-language markup. This keeps the cost at 3 builds + 4 presets instead of 12 builds, and the constraint doubles as proof that the tokens genuinely drive everything.
 
 ---
 

@@ -6,7 +6,7 @@
 //
 // A segmented control in the card header (PreviewModeToggle) switches
 // between three views:
-//   • All shades  — every color as a full ramp at the framework's scale,
+//   • All shades  — every color as a full ramp on the 50-950 scale,
 //                   with role dots (anchor big, background/text small).
 //   • Readability — each color's AA contrast on light and dark surfaces.
 //   • Dark mode   — each color's @ant-design dark variant on #171717.
@@ -30,7 +30,7 @@ import { SwatchTooltip } from "./SwatchTooltip";
 import { checkContrast } from "@/lib/color/contrast";
 import { STATUS_KEYS } from "@/lib/color/status";
 import type { ColorValue } from "@/types";
-import type { ColorMode, FrameworkId, NeutralConfig } from "@/types/wizard";
+import type { ColorMode, NeutralConfig } from "@/types/wizard";
 
 const LABEL_STYLE = { color: "rgba(255,255,255,0.35)" };
 const VALUE_STYLE = { color: "rgba(255,255,255,0.85)" };
@@ -126,7 +126,6 @@ export function ColorsPreview() {
     <AllShadesView
       colors={colors}
       neutral={config.neutral}
-      framework={config.framework}
       mode={mode}
     />
   );
@@ -178,23 +177,21 @@ function withGroups(
 function AllShadesView({
   colors,
   neutral,
-  framework,
   mode,
 }: {
   colors: PreviewColor[];
   neutral: NeutralConfig;
-  framework: FrameworkId;
   mode: ColorMode;
 }) {
   const ramps = useMemo(() => {
     const out: Record<string, RampStep[]> = {};
-    for (const c of colors) out[c.id] = generateScale(c.hex, framework);
+    for (const c of colors) out[c.id] = generateScale(c.hex);
     return out;
-  }, [colors, framework]);
+  }, [colors]);
 
   const neutralRamp = useMemo(
-    () => generateNeutralScale(neutral.light.hex, neutral.dark.hex, framework, mode),
-    [neutral, framework, mode],
+    () => generateNeutralScale(neutral.light.hex, neutral.dark.hex, mode),
+    [neutral, mode],
   );
 
   // Neutral renders as one more ramp, in its own group, after the rest.
