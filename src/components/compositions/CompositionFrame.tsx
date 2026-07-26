@@ -30,6 +30,10 @@ const VIEWS = [
   { id: "elements", label: "Elements", Body: Elements },
 ] as const;
 
+// The bezel asset's intrinsic size, used to hold the frame's aspect ratio.
+const IMG_W = 5400;
+const IMG_H = 4160;
+
 // Where the screen sits inside the bezel PNG, as percentages of the image.
 // Measured off the asset; swap the asset and these move with it.
 const SCREEN = { top: "3.2%", left: "2.4%", right: "2.4%", bottom: "28.4%" };
@@ -60,34 +64,47 @@ export function CompositionFrame() {
       style={{ backgroundColor: "#f4f4f4" }}
     >
       {/* Display.
-          The bezel has to fit the container in *both* axes, so the image is
-          capped on width and height and the wrapper shrink-wraps it
-          (width: fit-content). That last part matters: the screen overlay is
-          positioned against the wrapper, so if the wrapper stayed full-width
-          while a height-constrained image narrowed inside it, the overlay
-          would drift off the glass. */}
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <div className="relative max-h-full" style={{ width: "fit-content" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/studio-display.png"
-            alt=""
-            className="block max-h-full w-auto max-w-full select-none"
-            draggable={false}
-          />
+          Sizing this is fiddlier than it looks. `max-height: 100%` on the
+          image resolves against its wrapper, and a shrink-wrapped wrapper
+          has `height: auto` — so it constrains nothing and the bezel
+          overflows. The fix is a box with a *definite* height (absolute
+          inset-0 inside a flex-sized parent) holding an aspect-ratio frame:
+          the frame takes the height, derives its width from the image's
+          real ratio, and max-width pulls it back if that would be too wide.
+          The overlay is positioned against that frame, so it tracks the
+          glass at any size. */}
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0 flex items-center justify-center">
           <div
-            className="absolute overflow-hidden bg-white"
+            className="relative"
             style={{
-              top: SCREEN.top,
-              left: SCREEN.left,
-              right: SCREEN.right,
-              bottom: SCREEN.bottom,
+              aspectRatio: `${IMG_W} / ${IMG_H}`,
+              height: "100%",
+              maxWidth: "100%",
+              maxHeight: "100%",
             }}
           >
-            <div className="scroll-thin h-full overflow-y-auto">
-              <Stage>
-                <Body sys={sys} />
-              </Stage>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/studio-display.png"
+              alt=""
+              className="block h-full w-full select-none"
+              draggable={false}
+            />
+            <div
+              className="absolute overflow-hidden bg-white"
+              style={{
+                top: SCREEN.top,
+                left: SCREEN.left,
+                right: SCREEN.right,
+                bottom: SCREEN.bottom,
+              }}
+            >
+              <div className="scroll-thin h-full overflow-y-auto">
+                <Stage>
+                  <Body sys={sys} />
+                </Stage>
+              </div>
             </div>
           </div>
         </div>
