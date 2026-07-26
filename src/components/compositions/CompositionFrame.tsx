@@ -56,17 +56,23 @@ export function CompositionFrame() {
 
   return (
     <div
-      className="flex h-full flex-col rounded-3xl p-[4%]"
+      className="flex h-full flex-col overflow-hidden rounded-3xl p-[4%]"
       style={{ backgroundColor: "#f4f4f4" }}
     >
-      {/* Display */}
+      {/* Display.
+          The bezel has to fit the container in *both* axes, so the image is
+          capped on width and height and the wrapper shrink-wraps it
+          (width: fit-content). That last part matters: the screen overlay is
+          positioned against the wrapper, so if the wrapper stayed full-width
+          while a height-constrained image narrowed inside it, the overlay
+          would drift off the glass. */}
       <div className="flex min-h-0 flex-1 items-center justify-center">
-        <div className="relative w-full">
+        <div className="relative max-h-full" style={{ width: "fit-content" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/studio-display.png"
             alt=""
-            className="block w-full select-none"
+            className="block max-h-full w-auto max-w-full select-none"
             draggable={false}
           />
           <div
