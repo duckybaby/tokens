@@ -13,7 +13,7 @@
 // the column of choices.
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWizard } from "@/lib/wizard/store";
 import { useEffectiveMode } from "@/lib/wizard/mode";
 import { resolveSystem } from "@/lib/tokens/resolve";
@@ -114,20 +114,26 @@ export function CompositionFrame() {
           keeps the dots centred on the container whatever the dropdown's
           width. */}
       <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 pt-[3%]">
+        {/* appearance-none so the padding is ours: the native control
+            reserves its own space for a chevron, which on top of our
+            right padding left a visible gap on one side only. */}
         <label className="flex items-center gap-2 text-sm">
           <span className="text-black/50">Style</span>
-          <select
-            value={current ?? "custom"}
-            onChange={(e) => applyLanguage(e.target.value as LanguageId)}
-            className="rounded-full border border-black/10 bg-white py-1.5 pl-3 pr-8 text-sm font-medium text-black outline-none focus:border-black/30"
-          >
-            {current === null && <option value="custom">Custom</option>}
-            {LANGUAGES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+          <span className="relative inline-flex">
+            <select
+              value={current ?? "custom"}
+              onChange={(e) => applyLanguage(e.target.value as LanguageId)}
+              className="appearance-none rounded-full bg-white py-1.5 pl-3.5 pr-8 text-sm font-medium text-black outline-none"
+            >
+              {current === null && <option value="custom">Custom</option>}
+              {LANGUAGES.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-black/40" />
+          </span>
         </label>
 
         <div className="flex items-center gap-3">
