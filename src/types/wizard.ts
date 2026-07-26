@@ -8,6 +8,7 @@
 import type { ColorValue } from "./index";
 import type { StatusKey } from "@/lib/color/status";
 import type { PairingId } from "@/lib/type/fonts";
+import type { LayoutConfig } from "@/lib/layout/scale";
 
 // Light or dark. Each color carries a value per mode, because a hex that
 // hits 4.5:1 on white rarely hits it on a dark surface (and vice versa) —
@@ -60,6 +61,7 @@ export type WizardConfig = {
   // not per-mode like the colors above.
   neutral: NeutralConfig;
   type: TypeConfig;
+  layout: LayoutConfig;
 };
 
 // One optional accent color: a stable id plus a value per mode.

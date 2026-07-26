@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { ColorValue } from "@/types";
 import type { ColorMode, ModeColor, WizardConfig } from "@/types/wizard";
 import type { PairingId } from "@/lib/type/fonts";
+import type { LayoutConfig } from "@/lib/layout/scale";
 import { colorFromHex } from "@/lib/color/value";
 import { randomAccentHex } from "@/lib/color/oklch";
 import { deriveVariant } from "@/lib/color/darkMode";
@@ -90,6 +91,7 @@ type WizardStore = {
   setTypePairing: (pairing: PairingId) => void;
   setTypeBaseSize: (px: number) => void;
   setTypeRatio: (ratio: number) => void;
+  setLayout: (patch: Partial<LayoutConfig>) => void;
 };
 
 function initialStatusColors(): Record<StatusKey, ModeColor> {
@@ -117,6 +119,13 @@ const initialConfig: WizardConfig = {
   // 16px base, major third. A 1.25 ratio is wide enough to give headings
   // real presence without the 4xl step running off a phone screen.
   type: { pairing: "neutral", baseSize: 16, ratio: 1.25 },
+  layout: {
+    baseUnit: 4,
+    density: "default",
+    radiusScale: 1,
+    elevationStyle: "soft",
+    borderWidth: 1,
+  },
 };
 
 const initWizard: StateCreator<
@@ -278,6 +287,10 @@ const initWizard: StateCreator<
     })),
   setTypeRatio: (ratio) =>
     set((s) => ({ config: { ...s.config, type: { ...s.config.type, ratio } } })),
+  // One patch action rather than five setters: the layout fields are always
+  // edited from the same section, and language presets set several at once.
+  setLayout: (patch) =>
+    set((s) => ({ config: { ...s.config, layout: { ...s.config.layout, ...patch } } })),
 });
 
 // Persisted to localStorage so a refresh keeps the user's selections.

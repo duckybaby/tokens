@@ -16,6 +16,7 @@ import { useWizard } from "@/lib/wizard/store";
 import { usePreviewView } from "@/lib/wizard/previewView";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepType } from "@/components/wizard/StepType";
+import { StepLayout } from "@/components/wizard/StepLayout";
 import { ColorsPreview } from "@/components/wizard/ColorsPreview";
 import { TypePreview } from "@/components/wizard/TypePreview";
 import { PreviewModeToggle } from "@/components/wizard/PreviewModeToggle";
@@ -59,6 +60,18 @@ export function WizardShell() {
                 </p>
               </header>
               <StepType />
+            </section>
+
+            <section className="mt-16">
+              <header className="mb-6 max-w-2xl">
+                <h2 className="text-3xl font-semibold tracking-tight">Layout</h2>
+                <p className="mt-1 text-base leading-relaxed text-muted-foreground">
+                  Spacing, corners, elevation and borders. Spacing is dense
+                  where components live and sparse where pages breathe, and
+                  nested corners stay concentric.
+                </p>
+              </header>
+              <StepLayout />
             </section>
           </div>
         </div>
