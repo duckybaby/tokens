@@ -21,6 +21,7 @@ import { LANGUAGES, activeLanguage, type LanguageId } from "@/lib/languages";
 import { Homepage } from "./Homepage";
 import { Dashboard } from "./Dashboard";
 import { Elements } from "./Elements";
+import { Stage } from "./Stage";
 import { cn } from "@/lib/utils";
 
 const VIEWS = [
@@ -31,14 +32,13 @@ const VIEWS = [
 
 export function CompositionFrame() {
   const config = useWizard((s) => s.config);
-  const setType = useWizard((s) => s.setType);
   const setLayout = useWizard((s) => s.setLayout);
   const mode = useEffectiveMode();
   const [index, setIndex] = useState(0);
 
   const sys = resolveSystem(config, mode);
   const { label, Body } = VIEWS[index];
-  const current = activeLanguage(config.type, config.layout);
+  const current = activeLanguage(config.layout);
 
   const go = (delta: number) =>
     setIndex((i) => (i + delta + VIEWS.length) % VIEWS.length);
@@ -46,16 +46,19 @@ export function CompositionFrame() {
   function applyLanguage(id: LanguageId) {
     const l = LANGUAGES.find((x) => x.id === id);
     if (!l) return;
-    setType(l.type);
+    // Layout only. A language never touches the user's fonts or colours.
     setLayout(l.layout);
   }
 
   return (
     <div className="flex h-full flex-col gap-4">
-      {/* Stage */}
-      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-muted/40">
-        <div className="scroll-thin h-full overflow-y-auto">
-          <Body sys={sys} />
+      {/* Stage. Padded so the composition reads as a screen sitting on a
+          surface rather than bleeding to the panel edge. */}
+      <div className="min-h-0 flex-1 overflow-hidden rounded-3xl bg-muted/40 p-6">
+        <div className="scroll-thin h-full overflow-y-auto rounded-xl">
+          <Stage>
+            <Body sys={sys} />
+          </Stage>
         </div>
       </div>
 

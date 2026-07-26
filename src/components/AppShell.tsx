@@ -41,14 +41,14 @@ export function AppShell() {
       <div className="lg:flex lg:items-start lg:gap-10 lg:px-10">
         {/* Stage — pinned. Hidden on mobile: a composition at phone width
             is not a preview of anything. */}
-        <div className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[58%] lg:shrink-0 lg:items-center lg:py-8">
-          <div className="h-[min(80vh,900px)] w-full">
+        <div className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[62%] lg:shrink-0 lg:items-center lg:py-6">
+          <div className="h-[calc(100dvh-3rem)] w-full">
             <CompositionFrame />
           </div>
         </div>
 
         {/* Choices — scroll. */}
-        <div className="w-full px-6 py-12 sm:px-8 lg:w-[42%] lg:py-24">
+        <div className="w-full px-6 py-12 sm:px-8 lg:w-[38%] lg:py-24">
           <header className="mb-16 max-w-xl">
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
               Design tokens,

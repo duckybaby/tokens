@@ -27,19 +27,6 @@ export const metadata: Metadata = {
     "Colour, type and layout tokens with a value per mode. Export to Figma variables and CSS.",
 };
 
-const themeInitScript = `
-(function(){
-  try {
-    var t = localStorage.getItem('tokens:theme') || 'auto';
-    var resolved = t === 'auto'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : t;
-    document.documentElement.classList.toggle('dark', resolved === 'dark');
-    document.documentElement.dataset.theme = t;
-  } catch (e) {}
-})();
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -54,7 +41,6 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
