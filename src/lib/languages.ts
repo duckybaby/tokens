@@ -14,7 +14,7 @@
 
 import type { LayoutConfig } from "@/lib/layout/scale";
 
-export type LanguageId = "refined" | "editorial" | "brutal" | "soft";
+export type LanguageId = "editorial" | "brutal" | "soft";
 
 export type Language = {
   id: LanguageId;
@@ -24,17 +24,6 @@ export type Language = {
 };
 
 export const LANGUAGES: Language[] = [
-  {
-    id: "refined",
-    label: "Refined",
-    note: "Modest radius, layered shadow, hairline borders. Restrained product UI.",
-    layout: {
-      density: "default",
-      radiusScale: 1,
-      elevationStyle: "soft",
-      borderWidth: 1,
-    },
-  },
   {
     id: "editorial",
     label: "Editorial",

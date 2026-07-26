@@ -1,16 +1,16 @@
 "use client";
 
-// The pinned panel: one composition at a time, with pagination and the
-// design-language selector underneath.
+// The stage: a composition rendered inside a Studio Display bezel, with the
+// controls that govern it sitting underneath in the same container.
 //
-// Pagination rather than tabs because the three are alternatives of equal
-// weight, not a hierarchy — and because it matches the reference: arrows
-// and dots below the stage.
+// The bezel is doing real work, not decoration. A composition floating on a
+// panel reads as a screenshot; inside a display it reads as a product, and
+// it sets an honest expectation about the width the layout was designed
+// for.
 //
-// The language dropdown lives here rather than in the scrolling column
-// because it is a *viewing* control like the pagination is. It changes how
-// the system is shaped, and you want to see that change happen on the
-// stage you are already looking at.
+// Controls are split: style on the left, pagination centred. Both are
+// viewing controls, so they belong with the thing they view rather than in
+// the column of choices.
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -30,6 +30,10 @@ const VIEWS = [
   { id: "elements", label: "Elements", Body: Elements },
 ] as const;
 
+// Where the screen sits inside the bezel PNG, as percentages of the image.
+// Measured off the asset; swap the asset and these move with it.
+const SCREEN = { top: "3.2%", left: "2.4%", right: "2.4%", bottom: "28.4%" };
+
 export function CompositionFrame() {
   const config = useWizard((s) => s.config);
   const setLayout = useWizard((s) => s.setLayout);
@@ -37,7 +41,7 @@ export function CompositionFrame() {
   const [index, setIndex] = useState(0);
 
   const sys = resolveSystem(config, mode);
-  const { label, Body } = VIEWS[index];
+  const { Body } = VIEWS[index];
   const current = activeLanguage(config.layout);
 
   const go = (delta: number) =>
@@ -51,63 +55,48 @@ export function CompositionFrame() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-4">
-      {/* Stage. Padded so the composition reads as a screen sitting on a
-          surface rather than bleeding to the panel edge. */}
-      <div className="min-h-0 flex-1 overflow-hidden rounded-3xl bg-muted/40 p-6">
-        <div className="scroll-thin h-full overflow-y-auto rounded-xl">
-          <Stage>
-            <Body sys={sys} />
-          </Stage>
+    <div
+      className="flex h-full flex-col rounded-3xl p-[4%]"
+      style={{ backgroundColor: "#f4f4f4" }}
+    >
+      {/* Display */}
+      <div className="flex min-h-0 flex-1 items-center justify-center">
+        <div className="relative w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/studio-display.png"
+            alt=""
+            className="block w-full select-none"
+            draggable={false}
+          />
+          <div
+            className="absolute overflow-hidden bg-white"
+            style={{
+              top: SCREEN.top,
+              left: SCREEN.left,
+              right: SCREEN.right,
+              bottom: SCREEN.bottom,
+            }}
+          >
+            <div className="scroll-thin h-full overflow-y-auto">
+              <Stage>
+                <Body sys={sys} />
+              </Stage>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Pagination */}
-      <div className="flex items-center justify-center gap-4">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          aria-label="Previous screen"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-
-        <div className="flex items-center gap-2">
-          {VIEWS.map((v, i) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={v.label}
-              aria-current={i === index}
-              className={cn(
-                "h-1.5 rounded-full transition-all",
-                i === index ? "w-6 bg-foreground" : "w-1.5 bg-muted-foreground/40",
-              )}
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => go(1)}
-          aria-label="Next screen"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Label + language */}
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-muted-foreground">{label}</span>
+      {/* Controls: style left, pagination centred. The three-column grid
+          keeps the dots centred on the container whatever the dropdown's
+          width. */}
+      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 pt-[3%]">
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Language</span>
+          <span className="text-black/50">Style</span>
           <select
             value={current ?? "custom"}
             onChange={(e) => applyLanguage(e.target.value as LanguageId)}
-            className="rounded-md border border-input bg-background py-1 pl-2.5 pr-7 text-sm font-medium outline-none focus:border-primary"
+            className="rounded-full border border-black/10 bg-white py-1.5 pl-3 pr-8 text-sm font-medium text-black outline-none focus:border-black/30"
           >
             {current === null && <option value="custom">Custom</option>}
             {LANGUAGES.map((l) => (
@@ -117,6 +106,43 @@ export function CompositionFrame() {
             ))}
           </select>
         </label>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous screen"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black/50 transition-colors hover:text-black"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="flex items-center gap-2">
+            {VIEWS.map((v, i) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={v.label}
+                aria-current={i === index}
+                className={cn(
+                  "h-1.5 rounded-full transition-all",
+                  i === index ? "w-6 bg-black/70" : "w-1.5 bg-black/20",
+                )}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next screen"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black/50 transition-colors hover:text-black"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Balances the grid so the dots stay centred. */}
+        <span />
       </div>
     </div>
   );
