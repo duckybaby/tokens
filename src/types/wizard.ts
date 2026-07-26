@@ -83,14 +83,3 @@ export type TypeConfig = {
   ratio: number;
 };
 
-// Sections of the single scrolling page, in order. Not a stepper: these are
-// anchors for scroll position and the sticky preview's context.
-export const SECTIONS = [
-  { id: "colors", title: "Colour", description: "Brand, status, neutral, and accents" },
-  { id: "typography", title: "Type", description: "Families, scale, weights, and rhythm" },
-  { id: "layout", title: "Layout", description: "Spacing, radius, elevation, and borders" },
-  { id: "preview", title: "Your system", description: "Four design languages, three real screens" },
-  { id: "export", title: "Export", description: "Figma variables and CSS custom properties" },
-] as const;
-
-export type SectionId = (typeof SECTIONS)[number]["id"];

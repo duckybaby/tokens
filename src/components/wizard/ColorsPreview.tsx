@@ -32,9 +32,11 @@ import { STATUS_KEYS } from "@/lib/color/status";
 import type { ColorValue } from "@/types";
 import type { ColorMode, NeutralConfig } from "@/types/wizard";
 
-const LABEL_STYLE = { color: "rgba(255,255,255,0.35)" };
-const VALUE_STYLE = { color: "rgba(255,255,255,0.85)" };
-const SUBTLE_STYLE = { color: "rgba(255,255,255,0.55)" };
+// Theme tokens rather than white-on-glass: this now sits inline in the
+// colour section on the page background, not in a frosted panel.
+const LABEL_STYLE = { color: "var(--color-muted-foreground)" };
+const VALUE_STYLE = { color: "var(--color-foreground)" };
+const SUBTLE_STYLE = { color: "var(--color-muted-foreground)" };
 
 const LIGHT_SURFACE: ColorValue = { hex: "#ffffff" };
 const DARK_SURFACE: ColorValue = { hex: "#171717" };

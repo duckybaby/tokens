@@ -20,7 +20,7 @@ export function PreviewModeToggle() {
   return (
     <div
       className="flex items-center gap-0.5 rounded-full p-0.5"
-      style={{ backgroundColor: "rgba(255,255,255,0.07)" }}
+      style={{ backgroundColor: "var(--color-muted)" }}
     >
       {OPTIONS.map((opt) => {
         const active = colorsView === opt.value;
@@ -35,10 +35,10 @@ export function PreviewModeToggle() {
             style={
               active
                 ? {
-                    backgroundColor: "rgba(255,255,255,0.16)",
-                    color: "rgba(255,255,255,0.95)",
+                    backgroundColor: "var(--color-background)",
+                    color: "var(--color-foreground)",
                   }
-                : { color: "rgba(255,255,255,0.5)" }
+                : { color: "var(--color-muted-foreground)" }
             }
           >
             {opt.label}

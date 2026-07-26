@@ -1,5 +1,5 @@
-import { WizardShell } from "@/components/wizard/WizardShell";
+import { AppShell } from "@/components/AppShell";
 
 export default function Home() {
-  return <WizardShell />;
+  return <AppShell />;
 }
