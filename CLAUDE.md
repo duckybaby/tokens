@@ -27,88 +27,80 @@ Consequences: no gallery, no fork, no auth, no monetisation, no growth loop. Do 
 
 ## Project summary
 
-A guided design token generator. The user picks a brand color, walks through a wizard, and gets a complete, accessible, production-ready token set out the other side. Pure frontend logic in OKLCH color space, with Firestore for sharing and Firebase App Hosting for deploy. No AI, no backend logic, no per-request cost.
+A design token generator. Pick colour, type and layout; watch a real product screen restyle itself; export Figma variables and CSS. Pure client-side hex maths, no backend, no per-request cost, no AI.
 
-Live at `tokens.shankar.design`. Shareable URLs at `tokens.shankar.design/{nanoid}`. Part of the Duck's Lab series (`<project>.shankar.design`).
+Live at `tokens.shankar.design`. Part of the Duck's Lab series (`<project>.shankar.design`).
 
-For the full spec, read `README.md`.
+**README.md is stale** — it still describes the OKLCH-primary model, the six-step wizard, Firestore sharing and a browse gallery, all of which are gone. This doc is the source of truth until it is rewritten.
 
 ---
 
 ## Current status
 
-**Phase: 2 in progress. Framework step (1) complete and polished. Colors step (2): brand, status, secondary, tertiary, and neutral all shipped, plus per-mode light/dark colors (with auto-derivation + manual override), a rebuilt preview (All shades / Readability), localStorage persistence, and a working Figma export (primitive layer). Steps 3-6 are placeholders.**
+**The token engines are complete and the shell is rebuilt. What remains is designing the compositions properly, and the export.**
 
-Recent (2026-05-31, uncommitted note → now committed as 2e4f1b8 + transitions follow-up):
-- **Per-mode colors**: every color is `{ light, dark }`. Non-default mode auto-derives via `@ant-design/colors` and stays in sync until the user hits "Edit manually". Mode controls (checkboxes + default dropdown) live at the top of the left panel; Light/Dark tabs switch the edited mode and drive the preview. Auto mode shows under an overlay. State in `colorModes { light, dark, default, auto }`.
-- **Neutral**: shared light/dark endpoints (lightness-only pickers), ramp interpolated between; roles flip per mode.
-- **Preview rebuild**: `ColorsPreview` has All shades (per-framework ramps for every color, anchor/bg/text dots, swatch tooltips with palette name + hex + copy) and Readability. Fixed-height rows, scrolls.
-- **Figma export**: `lib/tokens/figma.ts` emits per-mode DTCG JSON using Figma's structured color value (`colorSpace`/`components`/`alpha`/`hex` — a bare hex string is rejected), packed with a hand-rolled `lib/tokens/zip.ts` (no dependency). Confirmed importing into Figma. Primitive layer only; semantic alias layer is the fast-follow. Reference: the user's real export is two files `Light.tokens.json` / `Dark.tokens.json`, semantic tokens aliasing a `Palette` collection.
-- **Transitions**: new preview rows reveal-grow (siblings slide down); mode tabs height-animate in; default dropdown fade-slides in. See UX principle 11.
+Everything is a pure function of `config`, resolved through one door:
 
-Done:
-- Scaffold: Next.js 16, TypeScript, Tailwind v4, pnpm, folder structure
-- Color libs installed (culori, @ant-design/colors, pro-color-harmonies, @14ch/color-palette-generator, nanoid, firebase, ogl). The 2026-05-27 cleanup removed three orphans (`apcach`, `@material/material-color-utilities`, `react-colorful`). `@uiw/react-color` became a fourth orphan later that day when the OKLCH picker replaced the wheel — still in package.json, safe to `pnpm remove @uiw/react-color`.
-- shadcn/ui foundation set up manually (registry requires auth). `components.json`, `lib/utils.ts` with `cn()`, themed `globals.css`, dark variant via `@custom-variant`.
-- UI primitives: `components/ui/button.tsx` (pill-shaped, glow hover), `card.tsx`, `separator.tsx`, `progress.tsx`, `radio-group.tsx`, `accordion.tsx`, `popover.tsx`, `slider.tsx` (all Radix wrappers in the shadcn pattern)
-- Zustand store: `lib/wizard/store.ts` holds `stepIndex` and `config` (`framework`, `brandColor`, `statusColors`, `statusLabels`, `secondaryColors`, `tertiaryColors`). Actions: set framework/brand/status, renameStatus, and add/set/remove for secondary and tertiary accents. **In-memory only — no persistence yet, so a page refresh resets to defaults. Durable save (and `/{id}` share URLs) is Phase 4.**
-- Wizard types: `types/wizard.ts` defines 6 steps, `WizardConfig`, `FrameworkId`
-- **Two-panel layout**: left 65% (wizard controls), right 35% (animated grainient + frosted glass preview card)
-- `WizardShell.tsx`: title + "1/6" label + back/next buttons in top bar. No stepper bar, no theme toggle. Content below separator. Right panel has Grainient background + frosted card. Routes to `FrameworkPreview` or `ColorsPreview` based on the current step. Outer container is `h-dvh overflow-hidden` so only the left panel's content scrolls; the right panel stays fixed in place (the user's responsibility to keep preview content within viewport height).
-- `StepFramework.tsx`: simple radio list (4 options: W3C DTCG default, Tailwind, Material 3, Radix). Left accent bar + gradient wash on hover. "See documentation" links inline.
-- `FrameworkPreview.tsx`: right panel preview showing token names for selected framework in 3 sections (Colors, Typography, Layout), 4 items each.
-- `StepBrandColor.tsx`: 4-section accordion, only one open at a time. Brand (required, open) is a single inline OklchPicker. Status (required) is 4 stacked inline pickers (success/error/warning/info), each labeled, defaults from Tailwind. Secondary (0-3) and Tertiary (0-8) share an `AccentSection`: a list of inline pickers each with a remove (trash) button, plus a dashed "Click to add a colour" button (sized to a picker) that appends a random accent. Adding slides the new picker open; removing collapses it first (stable ids drive the add/remove animations). Collapsed section headers show the chosen colors as small chips that fade out when the section opens.
-- `OklchPicker.tsx` + `OklchSlider.tsx`: oklch.com-style picker, deliberately light. Three thin gradient tracks tagged H/C/L (no per-channel number boxes — the hex field is the only text input). The handle is a circle-in-circle: outer ring grows on hover, inner dot grows while dragging and settles on release. Result bar = a wide swatch + a compact hex field with copy, matched in height. Optional `label` renders inline in the result bar (status + accent rows use it); optional `onRemove` adds a trash button. `layout="row"` puts the three sliders side by side; `layout="stack"` stacks them. Works in OKLCH internally (via `lib/color/oklch.ts`, which also exposes `randomAccentHex()`) but outputs gamut-mapped sRGB hex — the app model stays `{ hex }`. No charts, no alpha, no RGB inputs, no P3.
-- `ColorPickerPopover.tsx`: wraps `OklchPicker` (stacked sliders) in a Radix popover at a fixed `w-[340px]`. Used by status rows (and later secondary/tertiary) so the picker doesn't blow out the inline layout.
-- `ColorsPreview.tsx`: right-panel preview for the Colors step. 5 blocks: BRAND (color block + hex), READABILITY (sample text on light + dark surfaces with AA pass/fail bar), RAMP (11 swatches with 500 seed marked), STATUS (reads `config.statusColors` directly), DARK MODE (rendered on the actual #171717 surface — dark variants of brand + each status via `@ant-design/colors`'s `generateDarkVariant`).
-- `Grainient.tsx`: WebGL animated gradient (reactbits.dev component, ogl). Dark purple tones (#1A0A2E, #3B1560, #08030F), timeSpeed=1.
-- Color engine: `lib/color/value.ts`, `contrast.ts`, `ramp.ts`, `darkMode.ts` all functional and hex-output. `darkMode.ts` wraps `@ant-design/colors` for both brand and status dark variants. `status.ts` is data-only now — just the StatusKey type, key order, default labels, and default hex values. No generation; the user picks status colors directly in the Status Colors accordion.
-- Color components: `ColorSwatch`, `OklchPicker` (+ `OklchSlider`), `ColorPickerPopover`, `ContrastBadge`, `RampStrip` all functional. `ColorSwatch` shows hex only (click to copy).
-- Design system: Inter + JetBrains Mono at 125% scale, deep purple primary (#3B1560), hex-based tokens, soft borders at 40% opacity, pill buttons with 300ms glow+scale hover.
+```
+config ──→ color/ramp ──→ tokens/semantic ──┐
+config ──→ type/scale ──────────────────────┼──→ tokens/resolve ──→ compositions
+config ──→ layout/scale ────────────────────┘
+languages ──patches──→ config.layout
+```
 
-### Build order (set 2026-07-26 after the council session — dependency order, not preference)
+`resolveSystem(config, mode)` is the only thing compositions import. If a
+composition ever needs `config`, the tokens are not driving it.
 
-1. ~~Strip frameworks~~ **done 2026-07-26.** One canonical 50-950 scale. `StepFramework`, `FrameworkPreview`, `config.framework`, `FRAMEWORK_SCALES`, the stepper (`stepIndex`/`next`/`back`), and the SCSS/Tailwind/StyleDict/TokensStudio export stubs are all deleted. Store at v4.
-2. **Semantic alias layer** — bg / surface / text / border / accent → primitives, per mode. Hard blocker: you cannot build a dashboard off primitives. Also the credibility hole a head of design spots instantly.
-3. **Type tokens** — families, scale ratio, weights, line-height.
-4. **Layout tokens** — spacing, radius, elevation, border weight.
-5. **New shell** — scroll page + sticky preview (partially done in step 1; needs the real section anchors).
-6. **4 design languages** — each is a *preset of token choices* (radius / density / type pairing / elevation / border), NOT a hand-built UI. Same markup, different tokens. If a composition needs per-language markup, the thesis is broken — that constraint is the proof.
-7. **3 compositions** — homepage, dashboard, elements sheet. Token-driven only. Built in parallel.
-8. **Export** — DTCG per-mode zip (Figma, verified working) + CSS custom properties (code). Two formats only.
-9. **Thesis layer** — inline "why this way" next to each decision, plus a written piece. Mine the decisions log below; it is already 80% of the content and currently invisible.
+**Engines (done)**
+- **Colour**: per-mode `{ light, dark }` on every colour. Non-default mode auto-derives via `@ant-design/colors` and stays in sync until "Edit manually". `colorModes { light, dark, default, auto }`.
+- **Semantic**: 29 roles per mode (`bg.*`, `text.*`, `icon.*`, `border.*`, `accent.*`, four statuses × default/subtle/text, plus accents). Each carries `{ ref, hex }` so DTCG can emit real aliases. Light and dark are mapped separately on purpose. `solveTextStep` walks the ramp until AA clears rather than hardcoding a step.
+- **Type**: 9 steps from base size + ratio, with leading and tracking derived per step. 11 semantic type roles. Any Google family (1,609, `/public/google-fonts.json`, loaded at runtime via the CSS API).
+- **Layout**: hybrid spacing (linear low, geometric high), concentric `nestedRadius`, elevation as shadow on light and surface lightness on dark.
+- **Languages**: Editorial / Brutal / Soft. Shape only — never touches fonts or colour. Editorial is the default, and the choice is stored.
+- **Figma export**: per-mode DTCG with Figma's structured colour value. Verified importing. Primitive layer only.
 
-Deferred, possibly permanently: interaction states, motion. "Colour, type and layout done properly" signals senior; six shallow steps signals tutorial.
+**Shell (done)**
+80% stage / 5vw gutter / 20% choices, 5vh padding. Stage is a `#f4f4f4` container holding a Studio Display bezel; the composition renders *under* the transparent glass on a fixed **1280×720** canvas, clipped not scrolled. Style dropdown and pagination sit inside the stage container. Mobile drops the stage entirely. Site chrome is light only.
 
-Next up (older list, being superseded by the build order above):
-- Wire secondary + tertiary accents into the right-panel ColorsPreview (only brand + status are previewed right now).
-- Optional: persist the wizard config to localStorage so a refresh doesn't reset selections (durable Firestore save stays Phase 4).
-- Preview redo: the user wants to rebuild ColorsPreview from scratch. Treat the current preview blocks as a stand-in, not the final design.
-- Status color rename UI is paused. With status colors moved to preview-only, there's no rename surface. Decide whether to reintroduce rename in the redone preview or move it to the Finish step's token-naming options.
-- `StepTypography.tsx`: font family, font weights, base size, scale ratio, letter spacing, line height. Live preview.
-- `StepLayout.tsx`: spacing, border radius, elevation/shadows, motion/duration.
-- `StepInteractions.tsx`: hover/pressed/focus/disabled for interactive colors.
-- `StepFinish.tsx`: export (all 7 formats) + save/share.
-- Surface + text generation for dark mode. Currently the dark surface is a fixed `#171717`; elevation levels and text colors haven't been generated yet. Probably fixed hex constants rather than per-brand generation — they don't need to vary by brand.
+**Compositions (stubbed)**
+`Homepage`, `Dashboard`, `Elements` exist and are fully token-driven, but were written before the 1280×720 canvas so they overflow and get clipped. **This is the next real work.**
 
-Not yet decided:
-- Whether dark-mode brand should floor the target contrast at AA (4.5:1) even when the light brand fails, once the hex/HSL dark-mode generator lands. Open question deferred from the OKLCH version.
+**Not built**
+- CSS custom properties export (DTCG works; devs cannot consume DTCG)
+- Semantic tokens in the export (only primitives ship today)
+- The hero — placeholder copy in `AppShell`
+- Firestore, sharing, gallery: all cut. Not coming back.
 
----
+**Verification**: `/check` runs assertions in a server component, so a broken
+mapping fails `next build`. It covers role resolution, the light/dark
+asymmetry, AA on every text-on-surface pairing, and that stored choices
+(accents, status labels) actually reach the render layer.
+
+### Build order
+
+1. ~~Strip frameworks~~ done. One canonical 50-950 scale.
+2. ~~Semantic alias layer~~ done.
+3. ~~Type tokens~~ done.
+4. ~~Layout tokens~~ done.
+5. ~~Shell~~ done — rebuilt Apple-style.
+6. ~~Design languages~~ done.
+7. **Compositions** — redesign to the 1280×720 canvas. Next.
+8. **Export** — DTCG + CSS custom properties.
+9. **Thesis layer** — inline reasoning plus the written piece. The decisions log below is most of the content and is still invisible on the site.
 
 ## UX design principles
 
 These were established during the Framework step iteration (2026-05-24). Every future screen must follow them. The user iterates each screen pedantically until they can vouch for every element.
 
 1. **Single-focus hierarchy.** One hero element per level. Title is the focal point, everything else supports it. No competing elements at the same visual weight.
-2. **Input left, output right.** The wizard is about making choices (left panel) and seeing results (right panel). These are separate concerns and get separate spaces.
+2. **Output left, input right (reversed 2026-07-27).** The stage is pinned on the left at 80%; choices scroll on the right at 20%. Selections read as *controls* when they sit beside the thing they control, and the Apple product-page arrangement puts the product first. The original rule had it the other way round; the pinned stage is what changed it.
 3. **Simplicity over cleverness.** A plain radio list beats radio cards. Remove visual noise until only the essential remains. If an element doesn't earn its place, delete it.
 4. **Content-first sizing.** Don't center content in a narrow column on desktop. Use the full width. Cap only for ultrawides (3840px). Scale elements to 125% for readability on modern screens.
 5. **Consistent color language.** UI primary, decorative gradient, hover accents, and focus rings all use the same purple (#3B1560). One color, not two similar-but-different shades fighting each other.
 6. **Hover informs, doesn't overwhelm.** Left accent bar + gradient wash. No border wrapping, no card-ification, no layout shift. The hover tells you what you're about to interact with without changing the page structure.
 7. **Motion is purposeful.** Button hover: 300ms glow + scale (physical feedback). Grainient: atmospheric life. If an animation isn't graceful or purposeful, remove it (the stepper shimmer died for this reason).
-8. **Reduce steps, not content.** 11 steps → 6. Combine related decisions. Framework first (sets vocabulary). "Finish" not "Review" (users can always go back).
-9. **Frosted glass + grainient = visual depth.** The right panel isn't a sidebar. It's a visual statement. The frosted card floats on the animated gradient. Premium feel without UI complexity.
+8. **No steps at all (2026-07-27).** 11 steps → 6 → one scrolling page. A stepper implies a wrong order and dead placeholders read as abandonment. Sections are anchors; everything is reachable at once.
+9. **Light, plain, and out of the way (replaced the frosted-glass rule 2026-07-27).** The grainient and the frosted card are deleted. The generated system is the only thing on screen allowed to be interesting; the tool around it is white, grey and quiet. Site chrome never follows system dark mode.
 10. **Every screen gets iterated until vouched for.** No "ship and fix later" for UX. The foundation (typography, color, spacing, hover states) is established once and reused on every page.
 11. **Nothing pops or jumps. Everything eases.** Any element that appears, disappears, or shifts position must transition, never snap. New rows grow in and slide the rows below them down (grid-rows `0fr`→`1fr` reveal). Controls that appear (tabs, dropdowns) animate their height or fade-slide in, never jolt the content below. When a list item is removed, it collapses first, then the gap closes. The shared primitives live in `globals.css`: `reveal-down` / `reveal-up` (height), `fade-slide-in` (inline appear), plus `transition-[grid-template-rows]` for stateful open/close. Apply this everywhere by default, not just where asked.
 
@@ -215,39 +207,53 @@ When a future session asks "why did we pick X?", the answer goes here.
 - **The 6-step wizard became one scrolling page (2026-07-26)**: stepper, Back/Next, and `stepIndex` removed. Sections are anchors on a single page with the preview sticky beside them, closer to Apple's product pages than a form wizard. Why: four dead placeholder steps read as abandoned, and the sticky preview is the argument — the preview must never leave the screen.
 - **A "design language" is a token preset, not a UI build (2026-07-26)**: the four languages reskin the same three compositions by overriding radius / density / type pairing / elevation / border weight. Never per-language markup. This keeps the cost at 3 builds + 4 presets instead of 12 builds, and the constraint doubles as proof that the tokens genuinely drive everything.
 
+- **Compositions are the product, tokens are the proof (2026-07-27)**: three screens (Homepage, Dashboard, Elements) render from `resolveSystem(config, mode)` and nothing else. No hardcoded colour, size, radius or shadow anywhere in `components/compositions`. Inline styles rather than utility classes, because the values are runtime-derived and `radius: 7px` from a slider cannot be a class. The constraint is the argument: if a composition ever needs its own markup for a design language, the tokens are not really driving the system.
+- **A design language is shape only (2026-07-27)**: Editorial / Brutal / Soft set radius, elevation, border weight and density. They never touch fonts, ratio or colour. An earlier version overwrote the user's typeface, which defeated the point — the compositions exist to show *the user's* selections styled four ways, not to swap in someone else's. Refined was deleted: it was the shape the defaults already had, so it named nothing.
+- **The chosen language is stored, not derived (2026-07-27)**: comparing layout values against each preset worked only while a "Custom" option existed to fall back on. With that gone, a hand-nudged radius left the dropdown with no valid value. One field on the config, riding the existing persist.
+- **Fixed 1280×720 composition canvas, clipped not scrolled (2026-07-27)**: the display's glass is exactly 5120×2880, so 16:9 fills it with no letterboxing, and a fixed canvas gives compositions one target to be authored against. A composition laid out at panel width is just a small screen — the type scale reads wrong because designers judge a screen by the relation between its type and its width. Screens in product shots do not scroll.
+- **The bezel is measured, not eyeballed (2026-07-27)**: the screen inset percentages come from decoding the PNG's alpha channel (transparent region is 5120×2880 at 140px from top and sides). The composition paints *under* the bezel so the frame crops it, which also hides sub-pixel overhang. Two earlier attempts at sizing failed because `max-height: 100%` resolves against a shrink-wrapped wrapper with `height: auto`, which constrains nothing; the fix is a definite-height box holding an aspect-ratio frame.
+- **Runtime Google Fonts, not next/font, for the generated system (2026-07-26)**: next/font needs family names at build time and the user can pick any of 1,609. The app's own UI stays on next/font so a pairing change never restyles the tool. The family list ships as `/public/google-fonts.json` (80KB, popularity-sorted — alphabetical buries Inter under ABeeZee) and is fetched only when a picker opens. Cost: the picker talks to Google's CDN.
+- **Mono dropped (2026-07-26)**: two families is the decision that matters. The `code` type role went with it.
+- **Everything the user picks must reach the compositions (2026-07-27)**: `secondaryColors`, `tertiaryColors` and `statusLabels` were being stored and never read, so adding an accent changed nothing on screen. Accents now resolve the same solid/subtle/text trio as a status. `/check` asserts this, because it is the kind of wiring that rots silently — add a config field, forget to consume it, and the control looks broken with no error.
+- **Defaults live in `lib/wizard/defaults.ts` (2026-07-27)**: the store and the build-time check import the same object. A check asserting against its own copy of the defaults stops being a check the moment the two drift.
+- **Slider `Range` deleted (2026-07-27)**: Radix writes its width as a percentage of the value and server/client serialised the float to different precision, causing a hydration mismatch on every load. It was invisible anyway — the whole track is the gradient. Deletion over rounding.
+- **Copy guard is a deterrent, not protection (2026-07-27)**: a transparent layer over the composition swallows selection, drag and right-click. Devtools defeats it and always will. Server-side raster rendering is the real answer if it ever matters, at the cost of the live preview.
+
 ---
 
 ## File structure
 
-Annotated tree. **bold** = real code, _italic_ = placeholder stub.
+Annotated tree. Only what matters; the engines are the part to read first.
 
 ```
 src/
 ├── app/
-│   ├── **page.tsx**            # Renders WizardShell
-│   ├── _[id]/page.tsx_         # Shareable template page (server component)
-│   ├── _browse/page.tsx_       # Gallery (server component)
-│   ├── **layout.tsx**          # Inter + JetBrains Mono fonts, theme init script
-│   └── **globals.css**         # Tailwind + hex theme tokens + dark mode
+│   ├── **page.tsx**              # renders AppShell
+│   ├── **check/page.tsx**        # build-time self-check (fails the build)
+│   ├── **preview/page.tsx**      # compositions standalone, no chrome
+│   └── **layout.tsx**            # Inter + JetBrains Mono, Google preconnect
 ├── components/
-│   ├── ui/                     # **button, card, separator, progress, radio-group, accordion**
-│   ├── wizard/                 # **WizardShell, StepFramework, StepBrandColor, FrameworkPreview, ColorsPreview**
-│   ├── preview/                # 4 preview components, stubs
-│   ├── color/                  # **ColorSwatch, OklchPicker, OklchSlider, ColorPickerPopover, ContrastBadge, RampStrip**
-│   └── shared/                 # **Grainient** (ThemeToggle exists but unused in wizard)
+│   ├── **AppShell.tsx**          # 80/20, pinned stage left, choices right
+│   ├── compositions/             # **CompositionFrame** (bezel + controls),
+│   │                             # **Stage** (1280x720 canvas), **atoms**,
+│   │                             # **Homepage**, **Dashboard**, **Elements**
+│   ├── color/                    # **OklchPicker**, **OklchSlider**, ColorSwatch
+│   ├── type/                     # **FontPicker**, **FontLoader**
+│   ├── wizard/                   # **StepBrandColor**, **StepType**,
+│   │                             # **StepLayout**, **ColorsPreview**, …
+│   └── ui/                       # Radix wrappers, shadcn pattern
 ├── lib/
-│   ├── color/                  # **value, contrast, ramp, status, darkMode, oklch**; harmony/states stubs
-│   ├── tokens/                 # naming + 6 export format stubs
-│   ├── wizard/                 # **Zustand store** (now includes statusLabels + renameStatus)
-│   ├── **utils.ts**            # cn() helper
-│   ├── _firebase.ts_           # Firestore client, stub
-│   └── _nanoid.ts_             # ID generation, stub
-└── types/
-    ├── **index.ts**            # ColorValue ({ hex }), ContrastResult, ContrastFix, Ramp
-    └── **wizard.ts**           # WizardConfig, WIZARD_STEPS, FrameworkId, statusLabels
+│   ├── color/                    # **ramp** (50-950 scale), **semantic** via
+│   │                             # tokens/, **contrast**, **darkMode**, **oklch**
+│   ├── type/                     # **scale** (leading/tracking per step), **fonts**
+│   ├── layout/                   # **scale** (spacing, radius, elevation)
+│   ├── tokens/                   # **resolve** (the single door), **semantic**,
+│   │                             # **figma**, **zip**
+│   ├── **languages.ts**          # Editorial / Brutal / Soft, shape only
+│   └── wizard/                   # **store** (zustand + persist), **defaults**,
+│                                 # **mode**, **previewView**
+└── types/                        # **index**, **wizard**
 ```
-
----
 
 ## Update protocol
 
