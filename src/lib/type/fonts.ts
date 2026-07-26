@@ -95,7 +95,6 @@ export type Pairing = {
   note: string;
   heading: string;
   body: string;
-  mono: string;
 };
 
 export const PAIRINGS: Pairing[] = [
@@ -105,7 +104,6 @@ export const PAIRINGS: Pairing[] = [
     note: "One family throughout. Gets out of the way; the safe default for dense product UI.",
     heading: "Inter",
     body: "Inter",
-    mono: "JetBrains Mono",
   },
   {
     id: "editorial",
@@ -113,7 +111,6 @@ export const PAIRINGS: Pairing[] = [
     note: "Serif headings against a neutral body. Reads considered, works when there is real prose.",
     heading: "Instrument Serif",
     body: "Inter",
-    mono: "JetBrains Mono",
   },
   {
     id: "geometric",
@@ -121,7 +118,6 @@ export const PAIRINGS: Pairing[] = [
     note: "Quirky geometric sans with tight apertures. Distinctive, best in small doses.",
     heading: "Space Grotesk",
     body: "Space Grotesk",
-    mono: "JetBrains Mono",
   },
   {
     id: "humanist",
@@ -129,7 +125,6 @@ export const PAIRINGS: Pairing[] = [
     note: "Warm geometric humanist. Friendly without being soft; good for consumer surfaces.",
     heading: "DM Sans",
     body: "DM Sans",
-    mono: "JetBrains Mono",
   },
 ];
 

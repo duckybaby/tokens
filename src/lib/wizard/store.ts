@@ -120,7 +120,6 @@ const initialConfig: WizardConfig = {
   type: {
     headingFont: "Inter",
     bodyFont: "Inter",
-    monoFont: "JetBrains Mono",
     baseSize: 16,
     ratio: 1.25,
   },

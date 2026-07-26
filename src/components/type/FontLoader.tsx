@@ -20,7 +20,7 @@ const LINK_ID = "generated-system-fonts";
 
 export function FontLoader() {
   const type = useWizard((s) => s.config.type);
-  const { headingFont, bodyFont, monoFont } = type;
+  const { headingFont, bodyFont } = type;
 
   useEffect(() => {
     let cancelled = false;
@@ -28,7 +28,7 @@ export function FontLoader() {
     loadFontList().then((list: FontMeta[]) => {
       if (cancelled) return;
       const byName = new Map(list.map((f) => [f.n, f]));
-      const wanted = [headingFont, bodyFont, monoFont]
+      const wanted = [headingFont, bodyFont]
         .filter(Boolean)
         .map((family) => ({
           family,
@@ -58,7 +58,7 @@ export function FontLoader() {
     return () => {
       cancelled = true;
     };
-  }, [headingFont, bodyFont, monoFont]);
+  }, [headingFont, bodyFont]);
 
   return null;
 }

@@ -26,7 +26,6 @@ const SPECIMEN: Record<string, string> = {
   bodySmall: "Small text needs a little air to stay legible.",
   label: "Section label",
   caption: "Caption and helper text",
-  code: "--type-body: 16px;",
 };
 
 export function TypePreview() {
@@ -36,7 +35,6 @@ export function TypePreview() {
   const stacks = {
     heading: fontStack(type.headingFont),
     body: fontStack(type.bodyFont),
-    mono: fontStack(type.monoFont, "mono"),
   };
   const pairingLabel =
     type.headingFont === type.bodyFont

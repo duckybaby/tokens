@@ -88,7 +88,7 @@ export function generateTypeScale(baseSize: number, ratio: number): TypeStep[] {
 // Mirrors the semantic colour layer: products reference roles, not steps.
 // `family` picks which of the three loaded families the role uses.
 
-export type TypeFamilySlot = "heading" | "body" | "mono";
+export type TypeFamilySlot = "heading" | "body";
 
 export type TypeRole = {
   id: string;
@@ -110,7 +110,6 @@ export const TYPE_ROLES: TypeRole[] = [
   { id: "bodySmall", step: "sm", family: "body", weight: 400 },
   { id: "label", step: "sm", family: "body", weight: 500 },
   { id: "caption", step: "xs", family: "body", weight: 400 },
-  { id: "code", step: "sm", family: "mono", weight: 400 },
 ];
 
 export type ResolvedTypeRole = TypeRole & Omit<TypeStep, "id">;

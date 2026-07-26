@@ -17,6 +17,7 @@ import { usePreviewView, type SectionId } from "@/lib/wizard/previewView";
 import { StepBrandColor } from "@/components/wizard/StepBrandColor";
 import { StepType } from "@/components/wizard/StepType";
 import { StepLayout } from "@/components/wizard/StepLayout";
+import { StepLanguage } from "@/components/wizard/StepLanguage";
 import { ColorsPreview } from "@/components/wizard/ColorsPreview";
 import { TypePreview } from "@/components/wizard/TypePreview";
 import { LayoutPreview } from "@/components/wizard/LayoutPreview";
@@ -53,6 +54,13 @@ const SECTIONS: Section[] = [
     blurb:
       "Spacing is dense where components live and sparse where pages breathe. Nested corners stay concentric. Elevation is shadow on light and lightness on dark.",
     Body: StepLayout,
+  },
+  {
+    id: "language",
+    title: "Language",
+    blurb:
+      "Four presets of the same tokens. Same components, same markup — only the values underneath change. If a language needed its own markup the tokens would not really be driving anything.",
+    Body: StepLanguage,
   },
 ];
 
@@ -168,7 +176,11 @@ export function WizardShell() {
             <div style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }} />
             <div className="min-h-0 flex-1 overflow-hidden px-5 pt-4 pb-5">
               {activeSection === "type" && <TypePreview />}
-              {activeSection === "layout" && <LayoutPreview />}
+              {/* Language is type + layout, so it borrows the layout
+                  specimen until the compositions land. */}
+              {(activeSection === "layout" || activeSection === "language") && (
+                <LayoutPreview />
+              )}
               {activeSection === "colors" && <ColorsPreview />}
             </div>
           </div>

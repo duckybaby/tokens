@@ -16,7 +16,7 @@ export type ColorsView = "all" | "readability";
 // Which section the reader is currently in. Set by the shell's scroll-spy,
 // and it decides what the sticky preview shows — the preview follows the
 // page rather than needing its own navigation.
-export type SectionId = "colors" | "type" | "layout";
+export type SectionId = "colors" | "type" | "layout" | "language";
 
 type PreviewViewStore = {
   activeSection: SectionId;

@@ -78,7 +78,6 @@ export type TypeConfig = {
   // presets in lib/type/fonts.ts just seed these three.
   headingFont: string;
   bodyFont: string;
-  monoFont: string;
   /** Body size in px. Every other step is a power of `ratio` from here. */
   baseSize: number;
   ratio: number;

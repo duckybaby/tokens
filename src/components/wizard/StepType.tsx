@@ -40,13 +40,6 @@ export function StepType() {
             onChange={(bodyFont) => setType({ bodyFont })}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FontPicker
-            label="Mono font"
-            value={type.monoFont}
-            onChange={(monoFont) => setType({ monoFont })}
-          />
-        </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Any Google family. Search is popularity-ordered, so the ones you
           have heard of come first.
@@ -64,7 +57,7 @@ export function StepType() {
                 key={p.id}
                 type="button"
                 onClick={() =>
-                  setType({ headingFont: p.heading, bodyFont: p.body, monoFont: p.mono })
+                  setType({ headingFont: p.heading, bodyFont: p.body })
                 }
                 className={cn(
                   "block w-full border-l-[3px] py-2.5 pl-4 pr-3 text-left transition-all duration-300",
