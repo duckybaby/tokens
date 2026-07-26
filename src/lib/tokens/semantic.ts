@@ -176,6 +176,20 @@ export function resolveSemantic(
   const onAccent = dotColor(primary[tone.solid]);
   out["text.onAccent"] = { ref: onAccent === "#ffffff" ? "white" : "black", hex: onAccent };
 
+  // Optional accents get the same three-part treatment as a status, so a
+  // secondary colour is usable the moment it is added rather than being a
+  // swatch that drives nothing.
+  const accents = [
+    ...config.secondaryColors.map((a, i) => [`secondary-${i + 1}`, a] as const),
+    ...config.tertiaryColors.map((a, i) => [`tertiary-${i + 1}`, a] as const),
+  ];
+  for (const [name, accent] of accents) {
+    const ramp = rampMap(generateScale(accent[mode].hex));
+    put(`${name}.default`, name, ramp, tone.solid);
+    put(`${name}.subtle`, name, ramp, tone.subtle);
+    put(`${name}.text`, name, ramp, solveTextStep(ramp, tone.text, ramp[tone.subtle], mode));
+  }
+
   // Status roles: solid, tinted background, readable text on that tint.
   // The text step is solved per status — yellow needs to go considerably
   // darker than blue to clear the same ratio on its own tint.

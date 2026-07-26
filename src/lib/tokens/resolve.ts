@@ -10,6 +10,7 @@
 // composition ever needs `config`, something is wrong.
 
 import type { ColorMode, WizardConfig } from "@/types/wizard";
+import { STATUS_KEYS, type StatusKey } from "@/lib/color/status";
 import { resolveSemantic, type SemanticSet } from "./semantic";
 import {
   generateTypeScale,
@@ -37,6 +38,11 @@ export type ResolvedSystem = {
   radius: Record<string, number>;
   elevation: ElevationLevel[];
   borderWidth: number;
+  /** The four status roles with the user's own labels. */
+  statuses: { key: StatusKey; label: string }[];
+  /** Optional accents, in order, as semantic role prefixes. Empty until
+   *  the user adds one. */
+  accents: { name: string; label: string }[];
   /** Convenience: `1px solid <border.default>`, the most common value. */
   border: string;
   /** Concentric inner radius helper, curried with nothing — just re-exported
@@ -71,9 +77,22 @@ export function resolveSystem(
 
   const borderWidth = config.layout.borderWidth;
 
+  const accents = [
+    ...config.secondaryColors.map((_, i) => ({
+      name: `secondary-${i + 1}`,
+      label: `Secondary ${i + 1}`,
+    })),
+    ...config.tertiaryColors.map((_, i) => ({
+      name: `tertiary-${i + 1}`,
+      label: `Tertiary ${i + 1}`,
+    })),
+  ];
+
   return {
     mode,
     color,
+    statuses: STATUS_KEYS.map((key) => ({ key, label: config.statusLabels[key] })),
+    accents,
     text,
     space,
     radius,

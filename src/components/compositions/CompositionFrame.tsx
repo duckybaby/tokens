@@ -17,7 +17,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWizard } from "@/lib/wizard/store";
 import { useEffectiveMode } from "@/lib/wizard/mode";
 import { resolveSystem } from "@/lib/tokens/resolve";
-import { LANGUAGES, activeLanguage, type LanguageId } from "@/lib/languages";
+import { LANGUAGES, type LanguageId } from "@/lib/languages";
 import { Homepage } from "./Homepage";
 import { Dashboard } from "./Dashboard";
 import { Elements } from "./Elements";
@@ -34,29 +34,28 @@ const VIEWS = [
 const IMG_W = 5400;
 const IMG_H = 4160;
 
-// Where the screen sits inside the bezel PNG, as percentages of the image.
-// Measured off the asset; swap the asset and these move with it.
-const SCREEN = { top: "3.2%", left: "2.4%", right: "2.4%", bottom: "28.4%" };
+// Where the glass sits inside the bezel PNG. Measured off the asset's alpha
+// channel rather than by eye: the transparent region is exactly 5120x2880
+// (true 16:9) at 140px in from the top and sides. Swap the asset and these
+// have to be re-measured.
+const SCREEN = {
+  top: "3.365%",
+  left: "2.593%",
+  right: "2.593%",
+  bottom: "27.404%",
+};
 
 export function CompositionFrame() {
   const config = useWizard((s) => s.config);
-  const setLayout = useWizard((s) => s.setLayout);
+  const setLanguage = useWizard((s) => s.setLanguage);
   const mode = useEffectiveMode();
   const [index, setIndex] = useState(0);
 
   const sys = resolveSystem(config, mode);
   const { Body } = VIEWS[index];
-  const current = activeLanguage(config.layout);
 
   const go = (delta: number) =>
     setIndex((i) => (i + delta + VIEWS.length) % VIEWS.length);
-
-  function applyLanguage(id: LanguageId) {
-    const l = LANGUAGES.find((x) => x.id === id);
-    if (!l) return;
-    // Layout only. A language never touches the user's fonts or colours.
-    setLayout(l.layout);
-  }
 
   return (
     <div
@@ -84,13 +83,12 @@ export function CompositionFrame() {
               maxHeight: "100%",
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/studio-display.png"
-              alt=""
-              className="block h-full w-full select-none"
-              draggable={false}
-            />
+            {/* Composition first, bezel painted over it. The PNG's screen
+                area is transparent, so stacking the frame on top lets its
+                black surround crop the composition — which also means a
+                sub-pixel rounding error at the edges is hidden rather than
+                showing as a sliver of overhang. pointer-events-none keeps
+                the composition scrollable through it. */}
             <div
               className="absolute overflow-hidden bg-white"
               style={{
@@ -106,6 +104,13 @@ export function CompositionFrame() {
                 </Stage>
               </div>
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/studio-display.png"
+              alt=""
+              className="pointer-events-none absolute inset-0 block h-full w-full select-none"
+              draggable={false}
+            />
           </div>
         </div>
       </div>
@@ -121,11 +126,10 @@ export function CompositionFrame() {
           <span className="text-black/50">Style</span>
           <span className="relative inline-flex">
             <select
-              value={current ?? "custom"}
-              onChange={(e) => applyLanguage(e.target.value as LanguageId)}
+              value={config.language}
+              onChange={(e) => setLanguage(e.target.value as LanguageId)}
               className="appearance-none rounded-full bg-white py-1.5 pl-3.5 pr-8 text-sm font-medium text-black outline-none"
             >
-              {current === null && <option value="custom">Custom</option>}
               {LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.label}

@@ -3,16 +3,13 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { ColorValue } from "@/types";
 import type { ColorMode, ModeColor, WizardConfig } from "@/types/wizard";
 import type { LayoutConfig } from "@/lib/layout/scale";
+import { LANGUAGES, type LanguageId } from "@/lib/languages";
 import type { TypeConfig } from "@/types/wizard";
 import { colorFromHex } from "@/lib/color/value";
+import { initialConfig, modeColorFrom } from "@/lib/wizard/defaults";
 import { randomAccentHex } from "@/lib/color/oklch";
 import { deriveVariant } from "@/lib/color/darkMode";
-import {
-  DEFAULT_STATUS_COLORS,
-  DEFAULT_STATUS_LABELS,
-  STATUS_KEYS,
-  type StatusKey,
-} from "@/lib/color/status";
+import { STATUS_KEYS, type StatusKey } from "@/lib/color/status";
 
 // Caps for the optional accent colors.
 const MAX_SECONDARY = 3;
@@ -22,16 +19,6 @@ const MAX_TERTIARY = 8;
 // can animate without sibling pickers re-running their enter animation.
 let accentIdCounter = 0;
 const nextAccentId = () => `accent-${accentIdCounter++}`;
-
-// Build a ModeColor from a base hex in `base` mode, deriving the other
-// mode's value. Used to seed new colors and the initial config.
-function modeColorFrom(hex: string, base: ColorMode = "light"): ModeColor {
-  const other: ColorMode = base === "light" ? "dark" : "light";
-  return {
-    [base]: colorFromHex(hex),
-    [other]: colorFromHex(deriveVariant(hex, other)),
-  } as ModeColor;
-}
 
 // Set one mode's value on a color. If the other mode is auto-generated
 // (and we're editing the default mode), re-derive the auto mode too so it
@@ -91,46 +78,9 @@ type WizardStore = {
   setType: (patch: Partial<TypeConfig>) => void;
   setTypeBaseSize: (px: number) => void;
   setLayout: (patch: Partial<LayoutConfig>) => void;
+  setLanguage: (id: LanguageId) => void;
 };
 
-function initialStatusColors(): Record<StatusKey, ModeColor> {
-  const out = {} as Record<StatusKey, ModeColor>;
-  for (const key of STATUS_KEYS) {
-    out[key] = modeColorFrom(DEFAULT_STATUS_COLORS[key]);
-  }
-  return out;
-}
-
-const initialConfig: WizardConfig = {
-  // Light only out of the box; the user opts into dark via the checkboxes.
-  colorModes: { light: true, dark: false, default: "light", auto: null },
-  brandColor: modeColorFrom("#3b82f6"),
-  statusColors: initialStatusColors(),
-  statusLabels: { ...DEFAULT_STATUS_LABELS },
-  secondaryColors: [],
-  tertiaryColors: [],
-  neutral: {
-    // Near-white and near-black grays. Not pure #fff/#000 so the lightest
-    // and darkest ramp steps still read as usable surface/text colors.
-    light: colorFromHex("#fafafa"),
-    dark: colorFromHex("#0a0a0a"),
-  },
-  // 16px base, major third. A 1.25 ratio is wide enough to give headings
-  // real presence without the 4xl step running off a phone screen.
-  type: {
-    headingFont: "Inter",
-    bodyFont: "Inter",
-    baseSize: 16,
-    ratio: 1.25,
-  },
-  layout: {
-    baseUnit: 4,
-    density: "default",
-    radiusScale: 1,
-    elevationStyle: "soft",
-    borderWidth: 1,
-  },
-};
 
 const initWizard: StateCreator<
   WizardStore,
@@ -293,6 +243,15 @@ const initWizard: StateCreator<
   // edited from the same section, and language presets set several at once.
   setLayout: (patch) =>
     set((s) => ({ config: { ...s.config, layout: { ...s.config.layout, ...patch } } })),
+  setLanguage: (id) =>
+    set((s) => {
+      const l = LANGUAGES.find((x) => x.id === id);
+      if (!l) return s;
+      // Layout only. A language never touches the user's fonts or colours.
+      return {
+        config: { ...s.config, language: id, layout: { ...s.config.layout, ...l.layout } },
+      };
+    }),
 });
 
 // Persisted to localStorage so a refresh keeps the user's selections.
@@ -304,15 +263,15 @@ const initWizard: StateCreator<
 export const useWizard = create<WizardStore>()(
   persist(initWizard, {
     name: "dkt-wizard",
-    // v4: dropped the framework field and the stepper's stepIndex.
-    version: 4,
+    // v5: the design language is stored on the config.
+    version: 5,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
     partialize: (s) => ({ config: s.config }),
     // Older saves predate the per-mode color model, colorModes.auto, and the
     // framework removal. Reshaping them isn't worth it for local state, so
     // drop them and let fresh defaults take over.
-    migrate: (persisted, version) => (version < 4 ? {} : persisted),
+    migrate: (persisted, version) => (version < 5 ? {} : persisted),
     merge: (persisted, current) => {
       const saved = (persisted ?? {}) as { config?: Partial<WizardConfig> };
       return {

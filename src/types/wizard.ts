@@ -8,6 +8,7 @@
 import type { ColorValue } from "./index";
 import type { StatusKey } from "@/lib/color/status";
 import type { LayoutConfig } from "@/lib/layout/scale";
+import type { LanguageId } from "@/lib/languages";
 
 // Light or dark. Each color carries a value per mode, because a hex that
 // hits 4.5:1 on white rarely hits it on a dark surface (and vice versa) —
@@ -61,6 +62,11 @@ export type WizardConfig = {
   neutral: NeutralConfig;
   type: TypeConfig;
   layout: LayoutConfig;
+  // The chosen design language. Stored rather than derived from `layout`:
+  // once the user nudges a radius by hand the layout matches no preset, and
+  // a derived value would have nothing valid to show. Applying a language
+  // writes both this and the layout values it implies.
+  language: LanguageId;
 };
 
 // One optional accent color: a stable id plus a value per mode.

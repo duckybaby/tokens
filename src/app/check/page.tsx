@@ -9,24 +9,9 @@
 
 import { parse, wcagContrast } from "culori";
 import { resolveSemantic, semanticRoleIds } from "@/lib/tokens/semantic";
+import { resolveSystem } from "@/lib/tokens/resolve";
 import type { ColorMode, WizardConfig } from "@/types/wizard";
-
-// The shipped defaults. Checking these means the tool is accessible out of
-// the box, before the user touches anything.
-const DEFAULTS = {
-  colorModes: { light: true, dark: true, default: "light", auto: "dark" },
-  brandColor: { light: { hex: "#3b82f6" }, dark: { hex: "#3672d5" } },
-  statusColors: {
-    success: { light: { hex: "#16a34a" }, dark: { hex: "#16a34a" } },
-    error: { light: { hex: "#dc2626" }, dark: { hex: "#dc2626" } },
-    warning: { light: { hex: "#eab308" }, dark: { hex: "#eab308" } },
-    info: { light: { hex: "#2563eb" }, dark: { hex: "#2563eb" } },
-  },
-  statusLabels: { success: "Success", error: "Error", warning: "Warning", info: "Info" },
-  secondaryColors: [],
-  tertiaryColors: [],
-  neutral: { light: { hex: "#fafafa" }, dark: { hex: "#0a0a0a" } },
-} as unknown as WizardConfig;
+import { initialConfig as DEFAULTS } from "@/lib/wizard/defaults";
 
 const MODES: ColorMode[] = ["light", "dark"];
 
@@ -107,7 +92,38 @@ function runChecks(): Check[] {
     });
   }
 
-  // 6. Refs point at real primitive paths, so DTCG aliases will resolve.
+  // 6. Every stored choice reaches the render layer. This is the one that
+  //    silently rots: a field gets added to the config, nothing consumes
+  //    it, and the control appears to do nothing. Resolve a config with an
+  //    accent added and a renamed status, and assert both arrive.
+  const withExtras: WizardConfig = {
+    ...DEFAULTS,
+    statusLabels: { ...DEFAULTS.statusLabels, success: "Shipped" },
+    secondaryColors: [{ id: "a1", light: { hex: "#8b5cf6" }, dark: { hex: "#a78bfa" } }],
+    tertiaryColors: [{ id: "a2", light: { hex: "#f97316" }, dark: { hex: "#fb923c" } }],
+  };
+  const sys = resolveSystem(withExtras, "light");
+  const accentOk =
+    sys.accents.length === 2 &&
+    sys.accents.every((a) =>
+      ["default", "subtle", "text"].every((r) => sys.color[`${a.name}.${r}`]?.hex),
+    );
+  checks.push({
+    name: "Accents reach the compositions",
+    detail: accentOk
+      ? sys.accents.map((a) => a.name).join(", ")
+      : "an added accent resolves no roles",
+    pass: accentOk,
+  });
+
+  const labelOk = sys.statuses.find((x) => x.key === "success")?.label === "Shipped";
+  checks.push({
+    name: "Status labels reach the compositions",
+    detail: labelOk ? "renamed label surfaces" : "rename ignored",
+    pass: labelOk,
+  });
+
+  // 7. Refs point at real primitive paths, so DTCG aliases will resolve.
   const badRefs = ids.filter(
     (id) => !/^(neutral|primary|success|error|warning|info)\.\d+$|^(white|black)$/.test(sets.light[id].ref),
   );

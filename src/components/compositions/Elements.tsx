@@ -10,8 +10,7 @@
 import { textStyle, type ResolvedSystem } from "@/lib/tokens/resolve";
 import { Badge, Button, Field, Row, Stack, Surface } from "./atoms";
 
-const STATUSES = ["success", "warning", "error", "info"] as const;
-const STATUS_COPY: Record<(typeof STATUSES)[number], string> = {
+const STATUS_COPY: Record<string, string> = {
   success: "Payment received.",
   warning: "Card expires this month.",
   error: "Could not reach the server.",
@@ -52,7 +51,7 @@ export function Elements({ sys }: { sys: ResolvedSystem }) {
 
       <Section sys={sys} title="Status">
         <Stack gap={s.sm}>
-          {STATUSES.map((tone) => (
+          {sys.statuses.map(({ key: tone, label }) => (
             <Row
               key={tone}
               gap={s.sm}
@@ -79,13 +78,43 @@ export function Elements({ sys }: { sys: ResolvedSystem }) {
               </span>
               <span style={{ marginLeft: "auto" }}>
                 <Badge sys={sys} tone={tone}>
-                  {tone}
+                  {label}
                 </Badge>
               </span>
             </Row>
           ))}
         </Stack>
       </Section>
+
+      {sys.accents.length > 0 && (
+        <Section sys={sys} title="Accents">
+          <Row gap={s.sm} style={{ flexWrap: "wrap" }}>
+            {sys.accents.map((a) => (
+              <Row
+                key={a.name}
+                gap={s.xs}
+                style={{
+                  background: sys.color[`${a.name}.subtle`].hex,
+                  borderRadius: sys.radius.full,
+                  padding: `${s["3xs"]}px ${s.sm}px ${s["3xs"]}px ${s["3xs"]}px`,
+                }}
+              >
+                <span
+                  style={{
+                    width: s.lg,
+                    height: s.lg,
+                    borderRadius: sys.radius.full,
+                    background: sys.color[`${a.name}.default`].hex,
+                  }}
+                />
+                <span style={textStyle(sys, "caption", sys.color[`${a.name}.text`].hex)}>
+                  {a.label}
+                </span>
+              </Row>
+            ))}
+          </Row>
+        </Section>
+      )}
 
       <Section sys={sys} title="Elevation">
         <Row gap={s.md} style={{ flexWrap: "wrap" }}>

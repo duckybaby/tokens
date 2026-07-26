@@ -16,6 +16,9 @@ import type { LayoutConfig } from "@/lib/layout/scale";
 
 export type LanguageId = "editorial" | "brutal" | "soft";
 
+/** What a fresh system starts as. */
+export const DEFAULT_LANGUAGE: LanguageId = "editorial";
+
 export type Language = {
   id: LanguageId;
   label: string;
@@ -59,14 +62,3 @@ export const LANGUAGES: Language[] = [
   },
 ];
 
-/** Which language the current config matches, if any. */
-export function activeLanguage(layout: LayoutConfig): LanguageId | null {
-  const match = LANGUAGES.find(
-    (l) =>
-      l.layout.density === layout.density &&
-      l.layout.radiusScale === layout.radiusScale &&
-      l.layout.elevationStyle === layout.elevationStyle &&
-      l.layout.borderWidth === layout.borderWidth,
-  );
-  return match?.id ?? null;
-}
