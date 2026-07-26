@@ -31,7 +31,7 @@ A design token generator. Pick colour, type and layout; watch a real product scr
 
 Live at `tokens.shankar.design`. Part of the Duck's Lab series (`<project>.shankar.design`).
 
-**README.md is stale** — it still describes the OKLCH-primary model, the six-step wizard, Firestore sharing and a browse gallery, all of which are gone. This doc is the source of truth until it is rewritten.
+`README.md` is the public-facing doc and is current as of 2026-07-27. It carries the argument, the ideas worth stealing, the architecture and the status. This doc carries the working detail: decisions log, UX principles, and what is half-built. Keep both current — the README is part of the credibility artifact, so a stale one costs more than a missing one.
 
 ---
 
@@ -259,6 +259,7 @@ src/
 
 When you finish a meaningful chunk of work (a new feature, a phase milestone, a non-obvious decision), update this doc **before ending the session**:
 
+0. Update `README.md` if anything in it changed: the status section, the architecture graph, the stack table, or a new idea worth stealing. It is read by the audience this project exists for, so it cannot lag behind reality.
 1. Move completed items from "Next up" to "Done" in **Current status**.
 2. Add the next batch of work to "Next up".
 3. If you made a non-obvious choice, add a one-line entry to **Decisions log**.
