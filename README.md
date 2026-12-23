@@ -1,8 +1,9 @@
 # tokens.shankar.design
 
 A design token generator. Pick colour, type and layout; watch a real product
-screen restyle itself as you do; export Figma variables and CSS custom
-properties.
+screen restyle itself as you do; export Figma variables.
+
+Work in progress. See [Status](#status) for what is done and what is next.
 
 Runs entirely in the browser. No backend, no accounts, no AI, no per-request
 cost. Part of the Duck's Lab series (`<project>.shankar.design`).
