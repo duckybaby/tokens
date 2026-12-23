@@ -65,7 +65,10 @@ const TRACK_MIN = -0.03;
 const TRACK_MAX = 0.01;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-const round = (n: number, step: number) => Math.round(n / step) * step;
+// toFixed drops the float noise that multiplying back by the step adds, so
+// 1.65 stays 1.65 and not 1.6500000000000001 on screen.
+const round = (n: number, step: number) =>
+  Number((Math.round(n / step) * step).toFixed(4));
 
 export function leadingFor(size: number): number {
   return round(clamp(LEAD_A + LEAD_B / size, LEAD_MIN, LEAD_MAX), 0.01);
